@@ -9,3 +9,4 @@ export function formatCurrency(amount) {
     currency: 'VND',
   }).format(amount);
 }
+

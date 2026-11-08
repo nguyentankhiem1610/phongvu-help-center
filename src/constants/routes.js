@@ -8,3 +8,4 @@ export const ROUTES = {
   TECHNICIAN_DASHBOARD: '/technician',
   ADMIN_DASHBOARD: '/admin',
 };
+

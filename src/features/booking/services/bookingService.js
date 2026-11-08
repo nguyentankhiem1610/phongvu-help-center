@@ -1,4 +1,4 @@
-import api from './api';
+import api from '../../services/api';
 
 export const bookingService = {
   async createBooking(bookingData) {
@@ -23,3 +23,4 @@ export const bookingService = {
     return api.update('bookings', id, { status: 'cancelled' });
   },
 };
+

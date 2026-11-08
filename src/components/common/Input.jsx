@@ -7,3 +7,4 @@ export default function Input({ label, type = 'text', error, ...props }) {
     </div>
   );
 }
+

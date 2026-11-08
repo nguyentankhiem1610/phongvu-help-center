@@ -6,3 +6,4 @@ export default function Loading({ size = 'medium', text = 'Đang tải...' }) {
     </div>
   );
 }
+

@@ -1,0 +1,33 @@
+/* Tablet */
+@media (max-width: 768px) {
+  .dashboard-layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    height: auto;
+  }
+
+  .modal-content {
+    min-width: auto;
+    margin: var(--spacing-md);
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .header-container {
+    flex-direction: column;
+    gap: var(--spacing-sm);
+  }
+
+  .quote-table-wrapper {
+    overflow-x: auto;
+  }
+
+  .progress-tracker {
+    flex-direction: column;
+  }
+}
+

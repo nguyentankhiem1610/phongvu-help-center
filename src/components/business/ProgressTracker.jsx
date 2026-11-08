@@ -13,3 +13,4 @@ export default function ProgressTracker({ steps, currentStep }) {
     </div>
   );
 }
+

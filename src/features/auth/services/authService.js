@@ -1,4 +1,4 @@
-import { supabase } from './supabase';
+import { supabase } from '../../services/supabase';
 
 export const authService = {
   async login(email, password) {
@@ -31,3 +31,4 @@ export const authService = {
     return supabase.auth.onAuthStateChange(callback);
   },
 };
+
