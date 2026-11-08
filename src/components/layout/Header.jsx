@@ -1,15 +1,50 @@
+import { useState } from 'react';
+import { ArrowUpRight, CalendarDays, Headphones, MapPin, Menu, Search, ShieldCheck, UserRound, X } from 'lucide-react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+
+const links = [
+  ['/','Trang chủ'],
+  ['/services','Dịch vụ sửa chữa'],
+  ['/booking','Đặt lịch hẹn'],
+  ['/tracking','Tra cứu tiến độ'],
+];
+
 export default function Header() {
+  const [search, setSearch] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const navigate = useNavigate();
+
+  const submitSearch = (event) => {
+    event.preventDefault();
+    navigate(`/services?q=${encodeURIComponent(search.trim())}`);
+    setMenuOpen(false);
+  };
+
   return (
-    <header className="header">
-      <div className="header-container">
-        <div className="header-logo">
-          <h1>Phong Vũ Help Center</h1>
+    <>
+      <div className="announcement"><span>PHONG VŨ HELP CENTER</span> Chăm sóc laptop, an tâm mỗi ngày <Link to="/booking">Đặt lịch ngay <ArrowUpRight size={14} /></Link></div>
+      <div className="utility"><div className="container"><span><MapPin size={13} /> Một điểm tiếp nhận · TP. Hồ Chí Minh</span><div><a href="https://phongvu.vn/" target="_blank" rel="noreferrer">Trang mua sắm Phong Vũ <ArrowUpRight size={12} /></a><span><Headphones size={13} /> Hỗ trợ dịch vụ</span></div></div></div>
+      <header className="site-header">
+        <div className="container header-inner">
+          <Link className="brand" to="/" aria-label="Phong Vũ Help Center">
+            <img src="/phongvu-logo.svg" alt="Phong Vũ" />
+            <span>HELP CENTER</span>
+          </Link>
+          <form className="header-search" onSubmit={submitSearch}>
+            <input aria-label="Tìm dịch vụ" placeholder="Bạn cần hỗ trợ gì cho laptop hôm nay?" value={search} onChange={(event) => setSearch(event.target.value)} />
+            <button aria-label="Tìm kiếm"><Search size={19} /></button>
+          </form>
+          <Link to="/customer" className="header-action"><CalendarDays size={24} /><span>Lịch hẹn<span className="sub">của bạn</span></span></Link>
+          <Link to="/login" className="header-action"><UserRound size={24} /><span>Đăng nhập<span className="sub">Tài khoản của bạn</span></span></Link>
+          <button className="mobile-menu" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'} aria-expanded={menuOpen}>{menuOpen ? <X /> : <Menu />}</button>
         </div>
-        <nav className="header-nav">
-          {/* TODO: Add navigation items */}
-        </nav>
-      </div>
-    </header>
+      </header>
+      <nav className={`site-nav${menuOpen ? ' open' : ''}`}>
+        <div className="container nav-inner">
+          <div className="nav-links">{links.map(([to, label]) => <NavLink key={to} to={to} end={to === '/'} onClick={() => setMenuOpen(false)}>{label}</NavLink>)}</div>
+          <span className="nav-note"><ShieldCheck size={15} /> Chăm sóc tận tâm · Thông tin minh bạch</span>
+        </div>
+      </nav>
+    </>
   );
 }
-
