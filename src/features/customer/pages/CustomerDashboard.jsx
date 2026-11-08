@@ -1,9 +1,15 @@
-export default function CustomerDashboard() {
-  return (
-    <div className="customer-dashboard">
-      <h1>Trang khách hàng</h1>
-      {/* TODO: Overview stats, recent bookings */}
-    </div>
-  );
-}
+import { ArrowRight, CalendarDays, CheckCircle2, Clock3, Plus, Wrench } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { PageHeading, PanelHeading, StatCard, StatusPill } from '../../../components/common/WorkspaceUI';
 
+export default function CustomerDashboard() {
+  return <div className="workspace-page"><PageHeading eyebrow="TỔNG QUAN TÀI KHOẢN" title="Xin chào!" description="Theo dõi lịch hẹn và tình trạng thiết bị của bạn." action={<Link className="home-button" to="/booking"><Plus size={17} /> Đặt lịch mới</Link>} />
+    <div className="workspace-stat-grid"><StatCard icon={CalendarDays} label="Tổng lịch hẹn" value="04" detail="Từ khi tạo tài khoản" /><StatCard icon={Clock3} label="Đang xử lý" value="01" detail="Cập nhật gần nhất hôm nay" tone="amber" /><StatCard icon={CheckCircle2} label="Đã hoàn tất" value="03" detail="Lịch hẹn đã bàn giao" tone="green" /></div>
+    <section className="workspace-panel"><PanelHeading title="Lịch hẹn gần đây" description="Các lịch hẹn mới nhất trong tài khoản của bạn." action={<Link className="workspace-text-link" to="/customer/bookings">Tất cả lịch hẹn <ArrowRight size={15} /></Link>} />
+      <div className="appointment-preview"><div className="appointment-service-icon"><Wrench size={19} /></div><div className="appointment-main"><strong>Kiểm tra & sửa chữa</strong><span>PV-24A8BX · Laptop ASUS Vivobook</span></div><div className="appointment-date"><CalendarDays size={15} />08/11/2026 · 10:00</div><StatusPill tone="amber">Đang kiểm tra</StatusPill><Link to="/tracking" className="row-more" aria-label="Xem tiến độ"><ArrowRight size={17} /></Link></div>
+      <div className="appointment-preview"><div className="appointment-service-icon tone-green"><CheckCircle2 size={19} /></div><div className="appointment-main"><strong>Vệ sinh & bảo dưỡng</strong><span>PV-19C6DY · Lenovo IdeaPad</span></div><div className="appointment-date"><CalendarDays size={15} />02/11/2026 · 14:00</div><StatusPill tone="green">Hoàn tất</StatusPill><Link to="/tracking" className="row-more" aria-label="Xem tiến độ"><ArrowRight size={17} /></Link></div>
+    </section>
+    <div className="workspace-bottom-grid"><section className="workspace-panel"><PanelHeading title="Bắt đầu nhanh" /><div className="quick-action-grid"><Link to="/booking"><span><CalendarDays size={19} /></span><strong>Đặt lịch sửa chữa</strong><small>Chọn dịch vụ và thời gian</small><ArrowRight size={16} /></Link><Link to="/tracking"><span><Clock3 size={19} /></span><strong>Tra cứu tiến độ</strong><small>Xem tình trạng thiết bị</small><ArrowRight size={16} /></Link></div></section><section className="workspace-tip"><span><Wrench size={19} /></span><strong>Cần hỗ trợ thiết bị?</strong><p>Đặt lịch trước để đội ngũ sắp xếp thời gian tiếp nhận phù hợp.</p><Link to="/services">Khám phá dịch vụ <ArrowRight size={14} /></Link></section></div>
+    <p className="workspace-demo-note">Dữ liệu trên trang này là ví dụ giao diện. Thông tin tài khoản sẽ hiển thị sau khi kết nối dữ liệu.</p>
+  </div>;
+}

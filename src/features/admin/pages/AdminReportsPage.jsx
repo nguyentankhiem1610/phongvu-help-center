@@ -1,9 +1,16 @@
-export default function AdminReportsPage() {
-  return (
-    <div className="admin-reports-page">
-      <h1>Báo cáo & Thống kê</h1>
-      {/* TODO: Charts and reports */}
-    </div>
-  );
-}
+import { useState } from 'react';
+import { ArrowDownRight, ArrowUpRight, CalendarDays, CheckCircle2, CircleDollarSign, Wrench } from 'lucide-react';
+import { PageHeading, PanelHeading, StatCard } from '../../../components/common/WorkspaceUI';
 
+const weekly = [['T2', 35, 48], ['T3', 54, 68], ['T4', 42, 62], ['T5', 77, 58], ['T6', 60, 82], ['T7', 91, 74], ['CN', 46, 55]];
+const monthly = [['T2', 42, 58], ['T3', 61, 53], ['T4', 48, 76], ['T5', 80, 64], ['T6', 57, 91], ['T7', 75, 70], ['T8', 68, 84]];
+
+export default function AdminReportsPage() {
+  const [period, setPeriod] = useState('7 ngày qua');
+  const bars = period === '30 ngày qua' ? monthly : weekly;
+  return <div className="workspace-page"><PageHeading eyebrow="PHÂN TÍCH HOẠT ĐỘNG" title="Báo cáo & thống kê" description="Theo dõi hiệu quả vận hành và xu hướng dịch vụ." action={<label className="report-period"><CalendarDays size={16} /><select value={period} onChange={(event) => setPeriod(event.target.value)}><option>7 ngày qua</option><option>30 ngày qua</option></select></label>} />
+    <div className="workspace-stat-grid"><StatCard icon={CalendarDays} label="Lịch hẹn mới" value="46" detail={<><ArrowUpRight size={13} /> 8.4% kỳ trước</>} /><StatCard icon={CheckCircle2} label="Tỷ lệ hoàn tất" value="92.6%" detail={<><ArrowUpRight size={13} /> 2.1% kỳ trước</>} tone="green" /><StatCard icon={CircleDollarSign} label="Giá trị báo giá" value="68,4 tr" detail="Tổng chi phí tham khảo" tone="purple" /><StatCard icon={Wrench} label="Dịch vụ phổ biến" value="Vệ sinh" detail="34% yêu cầu mới" tone="amber" /></div>
+    <section className="workspace-panel report-chart-panel"><PanelHeading title="Lịch hẹn & hoàn tất" description={`So sánh số lịch hẹn tạo mới và hoàn tất · ${period.toLowerCase()}`} /><div className="report-legend"><span><i className="legend-booking" />Lịch hẹn mới</span><span><i className="legend-done" />Hoàn tất</span></div><div className="report-bar-chart">{bars.map(([label, bookings, completed]) => <div className="report-bar-group" key={label}><div className="report-bars"><i className="bar-booking" style={{ height: `${bookings}%` }} title={`${bookings} lịch hẹn`} /><i className="bar-done" style={{ height: `${completed}%` }} title={`${completed} hoàn tất`} /></div><small>{label}</small></div>)}</div><div className="report-axis"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div></section>
+    <div className="report-bottom-grid"><section className="workspace-panel"><PanelHeading title="Dịch vụ được quan tâm" description="Tỷ trọng trên tổng yêu cầu." /><div className="service-share"><div><span>Vệ sinh & bảo dưỡng</span><strong>34%</strong><i><b style={{ width: '34%' }} /></i></div><div><span>Kiểm tra & sửa chữa</span><strong>29%</strong><i><b style={{ width: '29%' }} /></i></div><div><span>Nâng cấp RAM & SSD</span><strong>22%</strong><i><b style={{ width: '22%' }} /></i></div><div><span>Cài đặt phần mềm</span><strong>15%</strong><i><b style={{ width: '15%' }} /></i></div></div></section><section className="workspace-panel"><PanelHeading title="Điểm cần theo dõi" /><div className="report-insight"><span className="insight-icon green"><ArrowUpRight size={17} /></span><div><strong>Tỷ lệ hoàn tất ổn định</strong><p>Đa số lịch hẹn trong kỳ đã được hoàn tất.</p></div></div><div className="report-insight"><span className="insight-icon amber"><ArrowDownRight size={17} /></span><div><strong>12 yêu cầu chờ tiếp nhận</strong><p>Kiểm tra phân công để hạn chế chờ đợi.</p></div></div></section></div><p className="workspace-demo-note">Các chỉ số trên là dữ liệu minh họa để xem trước báo cáo.</p>
+  </div>;
+}

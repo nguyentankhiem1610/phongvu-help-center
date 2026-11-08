@@ -1,4 +1,5 @@
 import { createContext, useContext, useState } from 'react';
+import { CheckCircle2, Info, TriangleAlert, X } from 'lucide-react';
 
 const ToastContext = createContext();
 
@@ -17,10 +18,17 @@ export function ToastProvider({ children }) {
     }, 3000);
   };
 
+  const removeToast = (id) => setToasts((prev) => prev.filter((toast) => toast.id !== id));
+
   return (
     <ToastContext.Provider value={{ addToast }}>
       {children}
-      {/* TODO: Render toast UI */}
+      <div className="toast-stack" aria-live="polite" aria-atomic="false">
+        {toasts.map((toast) => {
+          const Icon = toast.type === 'success' ? CheckCircle2 : toast.type === 'error' ? TriangleAlert : Info;
+          return <div className={`app-toast toast-${toast.type}`} key={toast.id} role="status"><Icon size={18} /><span>{toast.message}</span><button onClick={() => removeToast(toast.id)} aria-label="Đóng thông báo"><X size={15} /></button></div>;
+        })}
+      </div>
     </ToastContext.Provider>
   );
 }

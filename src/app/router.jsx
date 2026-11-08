@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import PublicLayout from '../components/layout/PublicLayout';
+import DashboardLayout from '../components/layout/DashboardLayout';
 import HomePage from '../features/home/pages/HomePage';
 import ServicesPage from '../features/services/pages/ServicesPage';
 import BookingPage from '../features/booking/pages/BookingPage';
@@ -15,6 +16,7 @@ import AdminBookingsPage from '../features/admin/pages/AdminBookingsPage';
 import AdminPartsPage from '../features/admin/pages/AdminPartsPage';
 import AdminReportsPage from '../features/admin/pages/AdminReportsPage';
 import AdminTechniciansPage from '../features/admin/pages/AdminTechniciansPage';
+import NotFoundPage from '../features/home/pages/NotFoundPage';
 
 export const router = createBrowserRouter([
   {
@@ -28,16 +30,23 @@ export const router = createBrowserRouter([
       { path: 'track', element: <Navigate to="/tracking" replace /> },
       { path: 'login', element: <LoginPage /> },
       { path: 'register', element: <RegisterPage /> },
-      { path: 'customer', element: <CustomerDashboard /> },
-      { path: 'customer/bookings', element: <MyBookingsPage /> },
-      { path: 'technician', element: <TechnicianDashboard /> },
-      { path: 'technician/jobs', element: <TechnicianJobsPage /> },
-      { path: 'admin', element: <AdminDashboard /> },
-      { path: 'admin/bookings', element: <AdminBookingsPage /> },
-      { path: 'admin/parts', element: <AdminPartsPage /> },
-      { path: 'admin/reports', element: <AdminReportsPage /> },
-      { path: 'admin/technicians', element: <AdminTechniciansPage /> },
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
+  { path: '/customer', element: <DashboardLayout />, children: [
+    { index: true, element: <CustomerDashboard /> },
+    { path: 'bookings', element: <MyBookingsPage /> },
+  ] },
+  { path: '/technician', element: <DashboardLayout />, children: [
+    { index: true, element: <TechnicianDashboard /> },
+    { path: 'jobs', element: <TechnicianJobsPage /> },
+  ] },
+  { path: '/admin', element: <DashboardLayout />, children: [
+    { index: true, element: <AdminDashboard /> },
+    { path: 'bookings', element: <AdminBookingsPage /> },
+    { path: 'parts', element: <AdminPartsPage /> },
+    { path: 'reports', element: <AdminReportsPage /> },
+    { path: 'technicians', element: <AdminTechniciansPage /> },
+  ] },
 ]);
 

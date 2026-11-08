@@ -1,9 +1,14 @@
-export default function TechnicianDashboard() {
-  return (
-    <div className="technician-dashboard">
-      <h1>Trang kỹ thuật viên</h1>
-      {/* TODO: Assigned jobs overview */}
-    </div>
-  );
-}
+import { ArrowRight, CalendarDays, CheckCircle2, Clock3, ListChecks, Wrench } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { PageHeading, PanelHeading, StatCard, StatusPill } from '../../../components/common/WorkspaceUI';
 
+export default function TechnicianDashboard() {
+  return <div className="workspace-page"><PageHeading eyebrow="KHÔNG GIAN KỸ THUẬT VIÊN" title="Tổng quan công việc" description="Theo dõi lịch tiếp nhận và tiến độ xử lý thiết bị hôm nay." action={<Link className="button secondary" to="/technician/jobs"><ListChecks size={16} /> Danh sách công việc</Link>} />
+    <div className="workspace-stat-grid"><StatCard icon={ListChecks} label="Công việc được giao" value="08" detail="Trong tháng này" /><StatCard icon={Clock3} label="Đang xử lý" value="03" detail="Cần cập nhật tiến độ" tone="amber" /><StatCard icon={CheckCircle2} label="Đã hoàn tất" value="05" detail="Trong tháng này" tone="green" /></div>
+    <div className="technician-overview-grid"><section className="workspace-panel"><PanelHeading title="Công việc cần xử lý" description="Ưu tiên cập nhật tình trạng các yêu cầu đang mở." action={<Link className="workspace-text-link" to="/technician/jobs">Xem tất cả <ArrowRight size={15} /></Link>} />
+      <div className="job-preview"><div className="job-preview-top"><span className="job-code">PV-24A8BX</span><StatusPill tone="amber">Đang kiểm tra</StatusPill></div><strong>Kiểm tra & sửa chữa</strong><p>ASUS Vivobook · Khách hàng: Nguyễn Minh Anh</p><div className="job-preview-foot"><span><CalendarDays size={14} />Hôm nay, 10:00</span><button onClick={() => window.location.assign('/technician/jobs')}>Mở công việc <ArrowRight size={14} /></button></div></div>
+      <div className="job-preview"><div className="job-preview-top"><span className="job-code">PV-25F2LA</span><StatusPill tone="blue">Chờ tiếp nhận</StatusPill></div><strong>Vệ sinh & bảo dưỡng</strong><p>MacBook Air · Khách hàng: Trần Gia Hân</p><div className="job-preview-foot"><span><CalendarDays size={14} />Hôm nay, 13:30</span><button onClick={() => window.location.assign('/technician/jobs')}>Mở công việc <ArrowRight size={14} /></button></div></div>
+    </section><aside className="workspace-panel technician-day"><PanelHeading title="Lịch hôm nay" description="Chủ nhật, 08 tháng 11" /><div className="day-progress"><span>Tiến độ công việc</span><strong>2 / 4</strong><div><i /></div><small>Còn 2 lịch hẹn trong ngày</small></div><div className="day-schedule"><span>10:00</span><div><strong>PV-24A8BX</strong><small>Kiểm tra & sửa chữa</small></div></div><div className="day-schedule"><span>13:30</span><div><strong>PV-25F2LA</strong><small>Vệ sinh & bảo dưỡng</small></div></div><Link className="workspace-text-link" to="/technician/jobs">Mở lịch công việc <ArrowRight size={15} /></Link></aside></div>
+    <p className="workspace-demo-note"><Wrench size={14} /> Thông tin minh họa. Danh sách thực tế sẽ hiển thị sau khi kết nối dữ liệu.</p>
+  </div>;
+}
