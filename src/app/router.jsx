@@ -1,6 +1,8 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import PublicLayout from '../components/layout/PublicLayout';
 import DashboardLayout from '../components/layout/DashboardLayout';
+import RequireRole from '../components/layout/RequireRole';
+import { ROLES } from '../constants/roles';
 import HomePage from '../features/home/pages/HomePage';
 import ServicesPage from '../features/services/pages/ServicesPage';
 import BookingPage from '../features/booking/pages/BookingPage';
@@ -33,15 +35,15 @@ export const router = createBrowserRouter([
       { path: '*', element: <NotFoundPage /> },
     ],
   },
-  { path: '/customer', element: <DashboardLayout />, children: [
+  { path: '/customer', element: <RequireRole roles={[ROLES.CUSTOMER]}><DashboardLayout /></RequireRole>, children: [
     { index: true, element: <CustomerDashboard /> },
     { path: 'bookings', element: <MyBookingsPage /> },
   ] },
-  { path: '/technician', element: <DashboardLayout />, children: [
+  { path: '/technician', element: <RequireRole roles={[ROLES.TECHNICIAN]}><DashboardLayout /></RequireRole>, children: [
     { index: true, element: <TechnicianDashboard /> },
     { path: 'jobs', element: <TechnicianJobsPage /> },
   ] },
-  { path: '/admin', element: <DashboardLayout />, children: [
+  { path: '/admin', element: <RequireRole roles={[ROLES.ADMIN]}><DashboardLayout /></RequireRole>, children: [
     { index: true, element: <AdminDashboard /> },
     { path: 'bookings', element: <AdminBookingsPage /> },
     { path: 'parts', element: <AdminPartsPage /> },

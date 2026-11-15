@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { ArrowUpRight, CalendarDays, Headphones, MapPin, Menu, Search, ShieldCheck, UserRound, X } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, Headphones, LogOut, MapPin, Menu, Search, ShieldCheck, UserRound, X } from 'lucide-react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../hooks/useAuth';
+import { ROLE_HOME, ROLE_LABELS } from '../../constants/roles';
 
 const links = [
   ['/','Trang chủ'],
@@ -13,6 +15,7 @@ export default function Header() {
   const [search, setSearch] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
 
   const submitSearch = (event) => {
     event.preventDefault();
@@ -34,8 +37,8 @@ export default function Header() {
             <input aria-label="Tìm dịch vụ" placeholder="Bạn cần hỗ trợ gì cho laptop hôm nay?" value={search} onChange={(event) => setSearch(event.target.value)} />
             <button aria-label="Tìm kiếm"><Search size={19} /></button>
           </form>
-          <Link to="/customer" className="header-action"><CalendarDays size={24} /><span>Lịch hẹn<span className="sub">của bạn</span></span></Link>
-          <Link to="/login" className="header-action"><UserRound size={24} /><span>Đăng nhập<span className="sub">Tài khoản của bạn</span></span></Link>
+          <Link to={user ? ROLE_HOME[user.role] || '/' : '/customer'} className="header-action"><CalendarDays size={24} /><span>{user ? 'Không gian' : 'Lịch hẹn'}<span className="sub">{user ? ROLE_LABELS[user.role] : 'của bạn'}</span></span></Link>
+          {user ? <button type="button" onClick={() => void logout()} className="header-action"><LogOut size={22} /><span>Đăng xuất<span className="sub">{user.name}</span></span></button> : <Link to="/login" className="header-action"><UserRound size={24} /><span>Đăng nhập<span className="sub">Tài khoản của bạn</span></span></Link>}
           <button className="mobile-menu" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'} aria-expanded={menuOpen}>{menuOpen ? <X /> : <Menu />}</button>
         </div>
       </header>

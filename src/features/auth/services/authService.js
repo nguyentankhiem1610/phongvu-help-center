@@ -1,14 +1,14 @@
-import { supabase } from '../../services/supabase';
+import { requireSupabase } from '../../../services/supabase';
 
 export const authService = {
   async login(email, password) {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await requireSupabase().auth.signInWithPassword({ email, password });
     if (error) throw error;
     return data;
   },
 
   async register(email, password, metadata = {}) {
-    const { data, error } = await supabase.auth.signUp({
+    const { data, error } = await requireSupabase().auth.signUp({
       email,
       password,
       options: { data: metadata },
@@ -18,17 +18,28 @@ export const authService = {
   },
 
   async logout() {
-    const { error } = await supabase.auth.signOut();
+    const { error } = await requireSupabase().auth.signOut();
     if (error) throw error;
   },
 
   async getCurrentUser() {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { user }, error } = await requireSupabase().auth.getUser();
+    if (error) throw error;
     return user;
   },
 
+  async getProfile(userId) {
+    const { data, error } = await requireSupabase()
+      .from('users')
+      .select('id, full_name, email, role, is_active')
+      .eq('id', userId)
+      .maybeSingle();
+    if (error) throw error;
+    return data;
+  },
+
   onAuthStateChange(callback) {
-    return supabase.auth.onAuthStateChange(callback);
+    return requireSupabase().auth.onAuthStateChange(callback);
   },
 };
 

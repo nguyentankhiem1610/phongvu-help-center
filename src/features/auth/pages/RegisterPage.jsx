@@ -1,17 +1,32 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { useAuth } from '../../../hooks/useAuth';
 
 const initial = { name: '', email: '', phone: '', password: '', confirmPassword: '' };
 
 export default function RegisterPage() {
   const [form, setForm] = useState(initial);
   const [message, setMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const { register, error: authError } = useAuth();
   const update = (event) => setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
     if (form.password !== form.confirmPassword) { setMessage('Mật khẩu xác nhận chưa khớp.'); return; }
-    setMessage('Thông tin đã hợp lệ. Kết nối dịch vụ xác thực để hoàn tất tạo tài khoản.');
+    setSubmitting(true);
+    setMessage('');
+    try {
+      const result = await register(form.email, form.password, { full_name: form.name, phone_number: form.phone });
+      setMessage(result.session
+        ? 'Tạo tài khoản thành công. Vai trò mặc định là khách hàng; bạn có thể đăng nhập.'
+        : 'Đã tạo yêu cầu tài khoản. Hãy xác nhận email để hoàn tất đăng ký. Vai trò mặc định là khách hàng.');
+      setForm(initial);
+    } catch (error) {
+      setMessage(error.message || 'Không thể tạo tài khoản. Hãy thử lại.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return <div className="container auth-page auth-register-page">
@@ -21,8 +36,8 @@ export default function RegisterPage() {
       <div className="auth-fields-row"><label>Email<input type="email" name="email" value={form.email} onChange={update} placeholder="ban@email.com" autoComplete="email" required /></label><label>Số điện thoại<input type="tel" name="phone" value={form.phone} onChange={update} placeholder="09xx xxx xxx" autoComplete="tel" required /></label></div>
       <div className="auth-fields-row"><label>Mật khẩu<input type="password" name="password" value={form.password} onChange={update} placeholder="Tối thiểu 8 ký tự" autoComplete="new-password" minLength="8" required /></label><label>Nhập lại mật khẩu<input type="password" name="confirmPassword" value={form.confirmPassword} onChange={update} placeholder="Nhập lại mật khẩu" autoComplete="new-password" minLength="8" required /></label></div>
       <label className="auth-consent"><input type="checkbox" required /> Tôi đồng ý với điều khoản dịch vụ và chính sách bảo mật.</label>
-      {message && <p className="auth-feedback" role="status">{message}</p>}
-      <button className="home-button auth-submit" type="submit">Tạo tài khoản <ArrowRight size={17} /></button>
+      {(message || authError) && <p className="auth-feedback" role="status">{message || authError}</p>}
+      <button className="home-button auth-submit" type="submit" disabled={submitting}>{submitting ? 'Đang tạo tài khoản…' : 'Tạo tài khoản'} {!submitting && <ArrowRight size={17} />}</button>
     </form><div className="auth-switch">Đã có tài khoản? <Link to="/login">Đăng nhập</Link></div><div className="auth-privacy"><ShieldCheck size={16} /> Thông tin chỉ dùng để hỗ trợ dịch vụ</div></div>
   </div>;
 }
