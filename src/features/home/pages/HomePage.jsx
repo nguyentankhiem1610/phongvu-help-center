@@ -15,37 +15,15 @@ import {
   Wrench,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { requireSupabase } from '../../../services/supabase';
 
-const services = [
-  {
-    id: 'cleaning',
-    name: 'Vệ sinh & bảo dưỡng',
-    description: 'Làm sạch linh kiện, thay keo tản nhiệt, kiểm tra tổng thể.',
-    price: 'Từ 150.000đ',
-    Icon: Fan,
-  },
-  {
-    id: 'repair',
-    name: 'Kiểm tra & sửa chữa',
-    description: 'Chẩn đoán lỗi nguồn, màn hình, bàn phím và phần cứng.',
-    price: 'Theo chẩn đoán',
-    Icon: Wrench,
-  },
-  {
-    id: 'upgrade',
-    name: 'Nâng cấp RAM & SSD',
-    description: 'Tư vấn cấu hình, nâng cấp hiệu năng phù hợp với máy.',
-    price: 'Từ 250.000đ',
-    Icon: Cpu,
-  },
-  {
-    id: 'software',
-    name: 'Cài đặt phần mềm',
-    description: 'Cài đặt hệ điều hành và phần mềm có bản quyền của bạn.',
-    price: 'Từ 100.000đ',
-    Icon: ShieldCheck,
-  },
-];
+function serviceIcon(name) {
+  if (/vệ sinh|bảo dưỡng/i.test(name)) return Fan;
+  if (/nâng cấp|ram|ssd/i.test(name)) return Cpu;
+  if (/phần mềm|cài đặt/i.test(name)) return ShieldCheck;
+  return Wrench;
+}
 
 const benefits = [
   [CalendarDays, 'Đặt lịch trực tuyến', 'Chọn thời gian phù hợp'],
@@ -62,17 +40,28 @@ const steps = [
 ];
 
 export default function HomePage() {
+  const [services, setServices] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    requireSupabase().from('services').select('id, code, name, description, base_price').eq('is_active', true).order('name')
+      .then(({ data }) => { if (active) setServices(data || []); })
+      .catch(() => { if (active) setServices([]); });
+    return () => { active = false; };
+  }, []);
+
   return (
     <div className="container home-page">
       <div className="breadcrumbs">Trang chủ <ChevronRight size={13} /><span>Trung tâm dịch vụ</span></div>
       <section className="hero-grid">
         <aside className="service-menu">
           <h2><Wrench size={17} /> DỊCH VỤ LAPTOP</h2>
-          {services.map(({ id, name, Icon }) => (
-            <Link key={id} to={`/booking?service=${id}`}>
-              <Icon size={18} /><span>{name}</span><ChevronRight size={14} />
-            </Link>
-          ))}
+          {services.map((service) => {
+            const Icon = serviceIcon(service.name);
+            return <Link key={service.id} to={`/booking?service=${encodeURIComponent(service.code)}`}>
+              <Icon size={18} /><span>{service.name}</span><ChevronRight size={14} />
+            </Link>;
+          })}
           <div className="sidebar-help">
             <ShieldCheck size={28} />
             <strong>Thiết bị của bạn.<br />Sự tận tâm của chúng tôi.</strong>
@@ -121,15 +110,16 @@ export default function HomePage() {
           <Link to="/services">Tất cả dịch vụ <ArrowRight size={16} /></Link>
         </div>
         <div className="service-cards">
-          {services.map(({ id, name, description, price, Icon }, index) => (
-            <Link className="service-card" key={id} to={`/booking?service=${id}`}>
-              <div className={`service-visual visual-${index}`}><Icon size={52} strokeWidth={1.3} /><span>0{index + 1}</span></div>
+          {services.map((service, index) => {
+            const Icon = serviceIcon(service.name);
+            return <Link className="service-card" key={service.id} to={`/booking?service=${encodeURIComponent(service.code)}`}>
+              <div className={`service-visual visual-${index % 4}`}><Icon size={52} strokeWidth={1.3} /><span>{String(index + 1).padStart(2, '0')}</span></div>
               <div className="service-card-body">
-                <h3>{name}</h3><p>{description}</p>
-                <div><strong>{price}</strong><span className="round-arrow"><ArrowRight size={17} /></span></div>
+                <h3>{service.name}</h3><p>{service.description || 'Dịch vụ chăm sóc và sửa chữa thiết bị.'}</p>
+                <div><strong>{Number(service.base_price) > 0 ? `Từ ${Number(service.base_price).toLocaleString('vi-VN')}đ` : 'Theo chẩn đoán'}</strong><span className="round-arrow"><ArrowRight size={17} /></span></div>
               </div>
-            </Link>
-          ))}
+            </Link>;
+          })}
         </div>
         <p className="price-note">Chi phí tham khảo; báo giá cụ thể được ghi nhận sau khi kiểm tra thiết bị.</p>
       </section>

@@ -45,16 +45,19 @@ export default function AdminTechniciansPage() {
     setPendingId(account.id);
     setError('');
     setMessage('');
-    const { error: roleError } = await supabase.rpc('admin_set_user_role', {
-      p_user_id: account.id,
-      p_new_role: nextRole,
-    });
-    if (roleError) setError(roleError.message);
-    else {
+    try {
+      const { error: roleError } = await supabase.rpc('admin_set_user_role', {
+        p_user_id: account.id,
+        p_new_role: nextRole,
+      });
+      if (roleError) throw roleError;
       setAccounts((current) => current.map((item) => item.id === account.id ? { ...item, role: nextRole } : item));
-      setMessage(`Đã đổi ${account.full_name} thành ${ROLE_LABELS[nextRole]}.`);
+      setMessage(`Đã lưu vai trò ${ROLE_LABELS[nextRole]} của ${account.full_name} trên Supabase.`);
+    } catch (roleError) {
+      setError(roleError.message || 'Không thể thay đổi vai trò. Hãy kiểm tra quyền admin và RPC trong Supabase.');
+    } finally {
+      setPendingId('');
     }
-    setPendingId('');
   };
 
   const counts = roleOptions.reduce((result, role) => ({ ...result, [role]: accounts.filter((account) => account.role === role).length }), {});
@@ -68,7 +71,7 @@ export default function AdminTechniciansPage() {
     </div>
 
     <section className="workspace-panel">
-      <div className="workspace-panel-heading"><div><h2>Danh sách tài khoản</h2><p>Vai trò mới có hiệu lực ngay sau khi cập nhật.</p></div><button className="button secondary" onClick={() => void loadAccounts()}>Làm mới</button></div>
+      <div className="workspace-panel-heading"><div><h2>Danh sách tài khoản</h2><p>Vai trò được lưu trong public.users; người dùng cần tải lại phiên để nhận quyền mới.</p></div><button className="button secondary" onClick={() => void loadAccounts()}>Làm mới</button></div>
       <div className="workspace-list-toolbar role-toolbar"><label className="toolbar-search"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Tìm tên hoặc email" /></label><label className="toolbar-select"><select value={filter} onChange={(event) => setFilter(event.target.value)}><option value="all">Tất cả vai trò</option>{roleOptions.map((role) => <option key={role} value={role}>{ROLE_LABELS[role]}</option>)}</select></label></div>
       {error && <p className="role-feedback error" role="alert">{error}</p>}
       {message && <p className="role-feedback success" role="status">{message}</p>}
