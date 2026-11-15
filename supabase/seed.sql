@@ -1,6 +1,5 @@
 -- Sample data for local/demo use. Safe to run more than once.
--- Run schema.sql and roles_and_policies.sql first. Existing projects must also
--- Run the catalog image migrations once before applying this seed.
+-- Run schema.sql and roles_and_policies.sql first.
 
 INSERT INTO public.services (code, name, description, base_price, is_active)
 VALUES
@@ -15,17 +14,14 @@ ON CONFLICT (code) DO UPDATE SET
   is_active = EXCLUDED.is_active,
   updated_at = now();
 
-INSERT INTO public.popular_laptops (brand, model_name, image_url, image_source_url, is_active)
+INSERT INTO public.popular_laptops (brand, model_name, image_url, is_active)
 VALUES
-  ('ASUS', 'Vivobook 15', 'https://commons.wikimedia.org/wiki/Special:FilePath/Asus%20Zenbook%20UX32V-8997.jpg?width=900', 'https://commons.wikimedia.org/wiki/File:Asus_Zenbook_UX32V-8997.jpg', true),
-  ('Dell', 'Inspiron 15', 'https://commons.wikimedia.org/wiki/Special:FilePath/Laptop%20PC.jpg?width=900', 'https://commons.wikimedia.org/wiki/File:Laptop_PC.jpg', true),
-  ('Lenovo', 'IdeaPad Slim 5', 'https://commons.wikimedia.org/wiki/Special:FilePath/Lenovo%20G500s%20laptop-2903.jpg?width=900', 'https://commons.wikimedia.org/wiki/File:Lenovo_G500s_laptop-2903.jpg', true),
-  ('HP', 'Pavilion 14', 'https://commons.wikimedia.org/wiki/Special:FilePath/HP%20Pavilion%2015%20cs3095nr.jpg?width=900', 'https://commons.wikimedia.org/wiki/File:HP_Pavilion_15_cs3095nr.jpg', true),
-  ('Apple', 'MacBook Air 13', 'https://commons.wikimedia.org/wiki/Special:FilePath/Macbook.jpg?width=900', 'https://commons.wikimedia.org/wiki/File:Macbook.jpg', true)
-ON CONFLICT (brand, model_name) DO UPDATE SET
-  image_url = EXCLUDED.image_url,
-  image_source_url = EXCLUDED.image_source_url,
-  is_active = EXCLUDED.is_active;
+  ('ASUS', 'Vivobook 15', NULL, true),
+  ('Dell', 'Inspiron 15', NULL, true),
+  ('Lenovo', 'IdeaPad Slim 5', NULL, true),
+  ('HP', 'Pavilion 14', NULL, true),
+  ('Apple', 'MacBook Air 13', NULL, true)
+ON CONFLICT (brand, model_name) DO UPDATE SET is_active = EXCLUDED.is_active;
 
 INSERT INTO public.common_issues (title, category, is_active)
 VALUES
@@ -40,13 +36,13 @@ ON CONFLICT (title) DO UPDATE SET
   category = EXCLUDED.category,
   is_active = EXCLUDED.is_active;
 
-INSERT INTO public.components (code, name, category, unit_price, stock_quantity, warranty_months, description, image_url, image_source_url, is_active)
+INSERT INTO public.components (code, name, category, unit_price, stock_quantity, warranty_months, description, is_active)
 VALUES
-  ('DEMO-SSD-500', 'SSD SATA 500GB (ảnh tham khảo)', 'Lưu trữ', 990000, 8, 36, 'Ảnh minh họa SSD SATA; kiểm tra chuẩn và kích thước trước khi thay.', 'https://commons.wikimedia.org/wiki/Special:FilePath/Sf-ssd.jpg?width=900', 'https://commons.wikimedia.org/wiki/File:Sf-ssd.jpg', true),
-  ('DEMO-SSD-1TB', 'SSD NVMe 1TB (ảnh tham khảo)', 'Lưu trữ', 1590000, 5, 36, 'Ảnh minh họa SSD; kiểm tra chuẩn giao tiếp và kích thước tương thích.', 'https://commons.wikimedia.org/wiki/Special:FilePath/Sf-ssd.jpg?width=900', 'https://commons.wikimedia.org/wiki/File:Sf-ssd.jpg', true),
-  ('DEMO-RAM-8', 'RAM laptop 8GB (ảnh tham khảo)', 'Bộ nhớ', 490000, 3, 12, 'Ảnh minh họa RAM laptop; cần xác nhận thế hệ và tốc độ hỗ trợ.', 'https://commons.wikimedia.org/wiki/Special:FilePath/Samsung-1GB-DDR2-Laptop-RAM.jpg?width=900', 'https://commons.wikimedia.org/wiki/File:Samsung-1GB-DDR2-Laptop-RAM.jpg', true),
-  ('DEMO-RAM-16', 'RAM laptop 16GB (ảnh tham khảo)', 'Bộ nhớ', 890000, 0, 12, 'Ảnh minh họa RAM laptop; cần xác nhận thế hệ và tốc độ hỗ trợ.', 'https://commons.wikimedia.org/wiki/Special:FilePath/Samsung-1GB-DDR2-Laptop-RAM.jpg?width=900', 'https://commons.wikimedia.org/wiki/File:Samsung-1GB-DDR2-Laptop-RAM.jpg', true),
-  ('DEMO-PASTE', 'Keo tản nhiệt (ảnh tham khảo)', 'Bảo dưỡng', 120000, 14, 0, 'Ảnh minh họa keo tản nhiệt dùng khi vệ sinh và bảo dưỡng.', 'https://commons.wikimedia.org/wiki/Special:FilePath/Hutixi%20HT-GY260%20thermal%20paste.jpg?width=900', 'https://commons.wikimedia.org/wiki/File:Hutixi_HT-GY260_thermal_paste.jpg', true)
+  ('DEMO-SSD-500', 'SSD NVMe 500GB', 'Lưu trữ', 990000, 8, 36, 'Linh kiện mẫu; cần xác nhận tương thích trước khi lắp.', true),
+  ('DEMO-SSD-1TB', 'SSD NVMe 1TB', 'Lưu trữ', 1590000, 5, 36, 'Linh kiện mẫu; cần xác nhận tương thích trước khi lắp.', true),
+  ('DEMO-RAM-8', 'RAM DDR4 8GB 3200MHz', 'Bộ nhớ', 490000, 3, 12, 'Linh kiện mẫu; cần xác nhận tương thích trước khi lắp.', true),
+  ('DEMO-RAM-16', 'RAM DDR4 16GB 3200MHz', 'Bộ nhớ', 890000, 0, 12, 'Linh kiện mẫu; mẫu hết hàng để demo trạng thái kho.', true),
+  ('DEMO-PASTE', 'Keo tản nhiệt', 'Bảo dưỡng', 120000, 14, 0, 'Vật tư bảo dưỡng mẫu.', true)
 ON CONFLICT (code) DO UPDATE SET
   name = EXCLUDED.name,
   category = EXCLUDED.category,
@@ -54,10 +50,39 @@ ON CONFLICT (code) DO UPDATE SET
   stock_quantity = EXCLUDED.stock_quantity,
   warranty_months = EXCLUDED.warranty_months,
   description = EXCLUDED.description,
-  image_url = EXCLUDED.image_url,
-  image_source_url = EXCLUDED.image_source_url,
   is_active = EXCLUDED.is_active,
   updated_at = now();
 
--- Customer-linked bookings and repair assignments are seeded separately by
--- seed_existing_customers.sql after the existing Supabase profiles are checked.
+INSERT INTO public.bookings (
+  code, customer_id, customer_name, email, phone_number, service_id,
+  device_model, common_issue_tags, issue_description, scheduled_at,
+  service_location, service_address, status
+)
+SELECT sample.code, NULL, sample.customer_name, sample.email, sample.phone_number, service.id,
+       sample.device_model, sample.common_issue_tags, sample.issue_description,
+       now() + sample.schedule_offset, sample.service_location, sample.service_address, sample.status
+FROM (VALUES
+  ('PV-DEMO-001', 'Nguyễn Minh Anh', 'minhanh@gmail.com', '0901234567', 'DEMO-DIAG',
+   'ASUS Vivobook 15', ARRAY['Máy nóng, quạt kêu to']::text[], 'Máy nóng nhanh khi mở nhiều ứng dụng.', interval '2 days', 'store', NULL, 'pending'),
+  ('PV-DEMO-002', 'Trần Gia Hân', 'giahan@gmail.com', '0912345678', 'DEMO-CLEAN',
+   'Apple MacBook Air 13', ARRAY['Máy nóng, quạt kêu to']::text[], 'Muốn vệ sinh và kiểm tra quạt.', interval '3 days', 'home', '132E Cách Mạng Tháng Tám, Quận 3, TP. Hồ Chí Minh', 'confirmed'),
+  ('PV-DEMO-003', 'Lê Quốc Bảo', 'quocbao@gmail.com', '0934567890', 'DEMO-UPGRADE',
+   'Dell Inspiron 15', ARRAY['Máy chạy chậm, thường xuyên bị treo']::text[], 'Cần tư vấn nâng cấp SSD.', interval '1 day', 'store', NULL, 'in_progress'),
+  ('PV-DEMO-004', 'Phạm Thu Hà', 'thuha@gmail.com', '0987654321', 'DEMO-SOFTWARE',
+   'Lenovo IdeaPad Slim 5', ARRAY['Máy chạy chậm, thường xuyên bị treo']::text[], 'Cần cài lại hệ điều hành và phần mềm văn phòng.', interval '-2 days', 'store', NULL, 'completed')
+) AS sample(code, customer_name, email, phone_number, service_code, device_model,
+            common_issue_tags, issue_description, schedule_offset, service_location, service_address, status)
+JOIN public.services AS service ON service.code = sample.service_code
+ON CONFLICT (code) DO UPDATE SET
+  customer_name = EXCLUDED.customer_name,
+  email = EXCLUDED.email,
+  phone_number = EXCLUDED.phone_number,
+  service_id = EXCLUDED.service_id,
+  device_model = EXCLUDED.device_model,
+  common_issue_tags = EXCLUDED.common_issue_tags,
+  issue_description = EXCLUDED.issue_description,
+  scheduled_at = EXCLUDED.scheduled_at,
+  service_location = EXCLUDED.service_location,
+  service_address = EXCLUDED.service_address,
+  status = EXCLUDED.status,
+  updated_at = now();
