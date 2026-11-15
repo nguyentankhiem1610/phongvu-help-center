@@ -88,6 +88,7 @@
 .workspace-table td{padding:12px;border-bottom:1px solid #f0f2f6;color:#59667c;font-size:10px;vertical-align:middle}
 .workspace-table td>strong{color:#35435a;font-weight:600}.workspace-table td>small{display:block;margin-top:4px;color:#8b96a8;font-size:9px}
 .table-code{color:#3659a2!important;font-size:10px;letter-spacing:.01em}
+.part-image-thumb{display:block;width:54px;height:42px;object-fit:contain;border-radius:6px;background:#f1f4fa}
 .table-date{display:inline-flex;align-items:center;gap:6px;color:#69768c;font-size:9px}
 .table-date svg{color:#8999b4}
 .table-link{border:0;background:none;color:#3159ad;font-size:9px;font-weight:600;cursor:pointer}

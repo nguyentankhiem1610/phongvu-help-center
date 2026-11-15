@@ -16,7 +16,7 @@ export default function AdminPartsPage() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({ name: '', category: 'Linh kiện', quantity: '', price: '' });
+  const [form, setForm] = useState({ name: '', category: 'Linh kiện', quantity: '', price: '', image_url: '', image_source_url: '' });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -25,7 +25,7 @@ export default function AdminPartsPage() {
   const loadParts = useCallback(async () => {
     setLoading(true);
     const { data, error: loadError } = await requireSupabase().from('components')
-      .select('id, code, name, category, unit_price, stock_quantity, warranty_months, is_active')
+      .select('id, code, name, category, unit_price, stock_quantity, warranty_months, image_url, image_source_url, is_active')
       .order('name');
     if (loadError) setError(loadError.message);
     else { setParts(data || []); setError(''); }
@@ -52,10 +52,12 @@ export default function AdminPartsPage() {
       stock_quantity: Number(form.quantity),
       unit_price: Number(form.price),
       warranty_months: 12,
+      image_url: form.image_url.trim() || null,
+      image_source_url: form.image_source_url.trim() || null,
     });
     if (insertError) setError(insertError.message);
     else {
-      setForm({ name: '', category: 'Linh kiện', quantity: '', price: '' });
+      setForm({ name: '', category: 'Linh kiện', quantity: '', price: '', image_url: '', image_source_url: '' });
       setShowForm(false);
       setMessage('Linh kiện đã được lưu trên Supabase.');
       await loadParts();
@@ -68,8 +70,8 @@ export default function AdminPartsPage() {
 
   return <div className="workspace-page"><PageHeading eyebrow="KHO VẬT TƯ" title="Quản lý linh kiện" description="Danh mục và tồn kho được lưu trong Supabase." action={<button className="home-button" onClick={() => setShowForm((open) => !open)}><Plus size={17} /> Thêm linh kiện</button>} />
     <div className="workspace-stat-grid"><article className="workspace-stat"><div className="workspace-stat-icon"><Box size={19} /></div><div className="workspace-stat-copy"><span>Mã linh kiện</span><strong>{parts.length}</strong><small>Trong danh mục</small></div></article><article className="workspace-stat tone-amber"><div className="workspace-stat-icon"><AlertTriangle size={19} /></div><div className="workspace-stat-copy"><span>Sắp hết hàng</span><strong>{lowStockCount}</strong><small>Cần theo dõi bổ sung</small></div></article><article className="workspace-stat tone-red"><div className="workspace-stat-icon"><SlidersHorizontal size={19} /></div><div className="workspace-stat-copy"><span>Hết hàng</span><strong>{outOfStockCount}</strong><small>Không còn tồn kho</small></div></article></div>
-    {showForm && <form className="inline-create-form" onSubmit={addPart}><label>Tên linh kiện<input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required maxLength="160" /></label><label>Danh mục<select value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })}>{categories.map((category) => <option key={category}>{category}</option>)}</select></label><label>Số lượng<input type="number" min="0" value={form.quantity} onChange={(event) => setForm({ ...form, quantity: event.target.value })} required /></label><label>Đơn giá (VND)<input type="number" min="0" value={form.price} onChange={(event) => setForm({ ...form, price: event.target.value })} required /></label><button className="home-button" type="submit" disabled={saving}>{saving ? 'Đang lưu…' : 'Lưu linh kiện'}</button></form>}
+    {showForm && <form className="inline-create-form" onSubmit={addPart}><label>Tên linh kiện<input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required maxLength="160" /></label><label>Danh mục<select value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })}>{categories.map((category) => <option key={category}>{category}</option>)}</select></label><label>Số lượng<input type="number" min="0" value={form.quantity} onChange={(event) => setForm({ ...form, quantity: event.target.value })} required /></label><label>Đơn giá (VND)<input type="number" min="0" value={form.price} onChange={(event) => setForm({ ...form, price: event.target.value })} required /></label><label>URL ảnh<input type="url" value={form.image_url} onChange={(event) => setForm({ ...form, image_url: event.target.value })} placeholder="https://…" maxLength="1000" /></label><label>URL nguồn ảnh<input type="url" value={form.image_source_url} onChange={(event) => setForm({ ...form, image_source_url: event.target.value })} placeholder="https://commons.wikimedia.org/…" maxLength="1000" /></label><button className="home-button" type="submit" disabled={saving}>{saving ? 'Đang lưu…' : 'Lưu linh kiện'}</button></form>}
     <section className="workspace-panel">{error && <p className="role-feedback error" role="alert">{error}</p>}{message && <p className="role-feedback success" role="status">{message}</p>}<div className="workspace-list-toolbar"><label className="toolbar-search"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Tìm tên hoặc mã linh kiện" /></label><label className="toolbar-select"><SlidersHorizontal size={15} /><select value={filter} onChange={(event) => setFilter(event.target.value)}><option value="all">Tất cả danh mục</option>{categories.map((category) => <option key={category}>{category}</option>)}</select></label><button className="button secondary" onClick={() => void loadParts()}>Làm mới</button></div>
-      <div className="workspace-table-wrap"><table className="workspace-table"><thead><tr><th>Mã</th><th>Tên linh kiện</th><th>Danh mục</th><th>Tồn kho</th><th>Đơn giá</th><th>Tình trạng</th></tr></thead><tbody>{filtered.map((part) => { const stock = stockState(part.stock_quantity); return <tr key={part.id}><td><strong className="table-code">{part.code}</strong></td><td><strong>{part.name}</strong></td><td>{part.category}</td><td><strong>{part.stock_quantity}</strong> <small>cái</small></td><td>{Number(part.unit_price).toLocaleString('vi-VN')}đ</td><td><StatusPill tone={stock.tone}>{stock.label}</StatusPill></td></tr>; })}</tbody></table>{loading && <div className="table-no-results">Đang tải linh kiện từ Supabase…</div>}{!loading && !error && !filtered.length && <div className="table-no-results">Chưa có linh kiện phù hợp.</div>}</div><div className="table-footer">Hiển thị {filtered.length} linh kiện</div></section>
+      <div className="workspace-table-wrap"><table className="workspace-table"><thead><tr><th>Ảnh</th><th>Mã</th><th>Tên linh kiện</th><th>Danh mục</th><th>Tồn kho</th><th>Đơn giá</th><th>Tình trạng</th></tr></thead><tbody>{filtered.map((part) => { const stock = stockState(part.stock_quantity); return <tr key={part.id}><td><img className="part-image-thumb" src={part.image_url || '/laptop-care.svg'} alt={part.name} loading="lazy" />{part.image_source_url && <a className="image-credit" href={part.image_source_url} target="_blank" rel="noreferrer">Nguồn ảnh</a>}</td><td><strong className="table-code">{part.code}</strong></td><td><strong>{part.name}</strong></td><td>{part.category}</td><td><strong>{part.stock_quantity}</strong> <small>cái</small></td><td>{Number(part.unit_price).toLocaleString('vi-VN')}đ</td><td><StatusPill tone={stock.tone}>{stock.label}</StatusPill></td></tr>; })}</tbody></table>{loading && <div className="table-no-results">Đang tải linh kiện từ Supabase…</div>}{!loading && !error && !filtered.length && <div className="table-no-results">Chưa có linh kiện phù hợp.</div>}</div><div className="table-footer">Hiển thị {filtered.length} linh kiện</div></section>
   </div>;
 }

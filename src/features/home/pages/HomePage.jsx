@@ -41,12 +41,18 @@ const steps = [
 
 export default function HomePage() {
   const [services, setServices] = useState([]);
+  const [laptops, setLaptops] = useState([]);
 
   useEffect(() => {
     let active = true;
-    requireSupabase().from('services').select('id, code, name, description, base_price').eq('is_active', true).order('name')
-      .then(({ data }) => { if (active) setServices(data || []); })
-      .catch(() => { if (active) setServices([]); });
+    Promise.all([
+      requireSupabase().from('services').select('id, code, name, description, base_price').eq('is_active', true).order('name'),
+      requireSupabase().from('popular_laptops').select('id, brand, model_name, image_url, image_source_url').eq('is_active', true).order('brand'),
+    ]).then(([serviceResult, laptopResult]) => {
+      if (!active) return;
+      if (!serviceResult.error) setServices(serviceResult.data || []);
+      if (!laptopResult.error) setLaptops(laptopResult.data || []);
+    }).catch(() => { if (active) { setServices([]); setLaptops([]); } });
     return () => { active = false; };
   }, []);
 
@@ -123,6 +129,11 @@ export default function HomePage() {
         </div>
         <p className="price-note">Chi phí tham khảo; báo giá cụ thể được ghi nhận sau khi kiểm tra thiết bị.</p>
       </section>
+
+      {laptops.length > 0 && <section className="home-section laptop-catalog-section">
+        <div className="section-heading"><div><span className="overline">THIẾT BỊ ĐƯỢC QUAN TÂM</span><h2>Một số dòng laptop phổ biến</h2></div><Link to="/booking">Đặt lịch kiểm tra <ArrowRight size={16} /></Link></div>
+        <div className="home-product-grid">{laptops.map((laptop) => <article className="home-product-card" key={laptop.id}><img src={laptop.image_url || '/laptop-care.svg'} alt={`${laptop.brand} ${laptop.model_name}`} loading="lazy" /><div><span>{laptop.brand}</span><h3>{laptop.model_name}</h3>{laptop.image_source_url && <a className="image-credit" href={laptop.image_source_url} target="_blank" rel="noreferrer">Ảnh: Wikimedia Commons</a>}</div></article>)}</div>
+      </section>}
 
       <section className="process-section">
         <div className="section-heading"><div><span className="overline">ĐƠN GIẢN TỪ BƯỚC ĐẦU TIÊN</span><h2>4 bước, an tâm trọn hành trình</h2></div><span className="soft-text">Chủ động theo dõi trên một tài khoản</span></div>

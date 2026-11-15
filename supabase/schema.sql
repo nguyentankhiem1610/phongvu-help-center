@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS public.popular_laptops (
   brand text NOT NULL,
   model_name text NOT NULL,
   image_url text,
+  image_source_url text,
   is_active boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (brand, model_name)
@@ -48,6 +49,8 @@ CREATE TABLE IF NOT EXISTS public.components (
   stock_quantity integer NOT NULL DEFAULT 0 CHECK (stock_quantity >= 0),
   warranty_months integer NOT NULL DEFAULT 12 CHECK (warranty_months BETWEEN 0 AND 120),
   description text,
+  image_url text,
+  image_source_url text,
   is_active boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()

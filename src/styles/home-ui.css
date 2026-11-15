@@ -95,6 +95,13 @@ a:hover{text-decoration:none}
 .overline{font-size:9px;font-weight:600;letter-spacing:.12em;color:#788db7}
 .section-heading h2{font-size:23px;margin:5px 0 0;letter-spacing:-.035em}
 .service-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:17px}
+.home-product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px}
+.home-product-card{overflow:hidden;border:1px solid var(--pv-border);border-radius:11px;background:#fff}
+.home-product-card img{display:block;width:100%;aspect-ratio:1.45;object-fit:cover;background:#f2f5fa}
+.home-product-card>div{padding:12px 14px}
+.home-product-card span{color:var(--pv-muted);font-size:9px;text-transform:uppercase;letter-spacing:.08em}
+.home-product-card h3{margin:4px 0 0;color:var(--pv-ink);font-size:12px}
+.image-credit{display:inline-block;margin-top:5px;color:var(--pv-muted);font-size:10px;text-decoration:underline}
 .service-card{background:#fff;border:1px solid var(--pv-border);border-radius:11px;overflow:hidden;transition:box-shadow .15s,border-color .15s}
 .service-card:hover{box-shadow:0 7px 25px #243b7010;border-color:#c4d0ea}
 .service-visual{height:140px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
