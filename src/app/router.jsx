@@ -16,6 +16,7 @@ import TechnicianJobsPage from '../features/technician/pages/TechnicianJobsPage'
 import AdminDashboard from '../features/admin/pages/AdminDashboard';
 import AdminBookingsPage from '../features/admin/pages/AdminBookingsPage';
 import AdminPartsPage from '../features/admin/pages/AdminPartsPage';
+import AdminLaptopsPage from '../features/admin/pages/AdminLaptopsPage';
 import AdminReportsPage from '../features/admin/pages/AdminReportsPage';
 import AdminTechniciansPage from '../features/admin/pages/AdminTechniciansPage';
 import NotFoundPage from '../features/home/pages/NotFoundPage';
@@ -47,6 +48,7 @@ export const router = createBrowserRouter([
     { index: true, element: <AdminDashboard /> },
     { path: 'bookings', element: <AdminBookingsPage /> },
     { path: 'parts', element: <AdminPartsPage /> },
+    { path: 'laptops', element: <AdminLaptopsPage /> },
     { path: 'reports', element: <AdminReportsPage /> },
     { path: 'technicians', element: <AdminTechniciansPage /> },
   ] },

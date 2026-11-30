@@ -14,6 +14,7 @@ Mở **SQL Editor** trong Supabase Dashboard, copy nội dung từng file và ch
 | 6 | `06_seed_customers.sql` | *(Tùy chọn)* Tạo dữ liệu demo cho KTV + khách hàng | Sau khi đăng ký đủ 6 tài khoản mẫu |
 | 7 | `07_admin_create_repair_order.sql` | RPC tiếp nhận lịch hẹn, giao KTV và ghi lịch sử | Sau bước 2; chạy một lần trên dự án hiện có |
 | 8 | `08_technician_quotes_and_progress.sql` | RPC cập nhật tiến độ, lưu báo giá và duyệt báo giá | Sau bước 2; chạy một lần trên dự án hiện có |
+| 9 | `09_catalog_image_storage.sql` | Bucket lưu ảnh laptop hiển thị trên trang chủ | Sau bước 2; chạy một lần trên dự án hiện có |
 
 ## Hướng dẫn chi tiết
 
@@ -42,6 +43,11 @@ Nếu dự án đã cài các SQL bước 1–6, chỉ cần chạy file bước
 Chạy `08_technician_quotes_and_progress.sql`. KTV mở công việc để bắt đầu kiểm tra, lập báo giá và cập nhật hoàn tất/bàn giao. Khách hàng xem báo giá trong trang tra cứu lịch hẹn và duyệt trước khi trạng thái chuyển sang đang sửa chữa. Các cập nhật này ghi lịch sử trong cùng transaction; client không được sửa trực tiếp dòng báo giá hay trạng thái phiếu.
 
 Nếu đã chạy file bước 7, chỉ cần chạy file bước 8. Nếu chưa, chạy lần lượt bước 7 rồi bước 8. Chạy lại file bước 8 được; các quyền cập nhật trực tiếp bị thu hồi để buộc thao tác qua RPC có kiểm tra vai trò.
+
+### Bước 9: Bật quản lý ảnh laptop trang chủ
+Chạy `09_catalog_image_storage.sql` sau bước 2. Admin mở mục **Ảnh laptop** để thêm mẫu laptop hoặc cập nhật ảnh cho mẫu đã có. Có thể upload JPEG/PNG/WebP tối đa 5 MB hoặc nhập URL ảnh; ảnh upload lưu tại bucket `catalog-images` và URL được lưu vào `popular_laptops.image_url`.
+
+Nếu dự án đã cài các SQL cơ sở, chỉ cần chạy bước 9 một lần để bật upload ảnh; trường `image_url` và `image_source_url` đã có trong schema hiện tại.
 
 ## Lưu ý quan trọng
 

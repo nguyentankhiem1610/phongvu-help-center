@@ -132,7 +132,7 @@ export default function HomePage() {
 
       {laptops.length > 0 && <section className="home-section laptop-catalog-section">
         <div className="section-heading"><div><span className="overline">THIẾT BỊ ĐƯỢC QUAN TÂM</span><h2>Một số dòng laptop phổ biến</h2></div><Link to="/booking">Đặt lịch kiểm tra <ArrowRight size={16} /></Link></div>
-        <div className="home-product-grid">{laptops.map((laptop) => <article className="home-product-card" key={laptop.id}><img src={laptop.image_url || '/laptop-care.svg'} alt={`${laptop.brand} ${laptop.model_name}`} loading="lazy" /><div><span>{laptop.brand}</span><h3>{laptop.model_name}</h3>{laptop.image_source_url && <a className="image-credit" href={laptop.image_source_url} target="_blank" rel="noreferrer">Ảnh: Wikimedia Commons</a>}</div></article>)}</div>
+        <div className="home-product-grid">{laptops.map((laptop) => <article className="home-product-card" key={laptop.id}><img src={laptop.image_url || '/laptop-care.svg'} alt={`${laptop.brand} ${laptop.model_name}`} loading="lazy" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = '/laptop-care.svg'; }} /><div><span>{laptop.brand}</span><h3>{laptop.model_name}</h3>{laptop.image_source_url && <a className="image-credit" href={laptop.image_source_url} target="_blank" rel="noreferrer">Nguồn ảnh</a>}</div></article>)}</div>
       </section>}
 
       <section className="process-section">

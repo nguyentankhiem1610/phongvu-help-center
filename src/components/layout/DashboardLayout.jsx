@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarDays, ClipboardList, LayoutDashboard, LogOut, Menu, Package, Users, Wrench, X, ChartNoAxesColumn } from 'lucide-react';
+import { CalendarDays, ChartNoAxesColumn, ClipboardList, Image, LayoutDashboard, LogOut, Menu, Package, Users, Wrench, X } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { ROLE_LABELS } from '../../constants/roles';
@@ -15,7 +15,7 @@ const workspaceConfig = {
   },
   admin: {
     title: 'Quản trị hệ thống',
-    links: [['/admin', 'Tổng quan', LayoutDashboard], ['/admin/bookings', 'Lịch hẹn', CalendarDays], ['/admin/technicians', 'Tài khoản & phân quyền', Users], ['/admin/parts', 'Linh kiện', Package], ['/admin/reports', 'Báo cáo', ChartNoAxesColumn]],
+    links: [['/admin', 'Tổng quan', LayoutDashboard], ['/admin/bookings', 'Lịch hẹn', CalendarDays], ['/admin/technicians', 'Tài khoản & phân quyền', Users], ['/admin/parts', 'Linh kiện', Package], ['/admin/laptops', 'Ảnh laptop', Image], ['/admin/reports', 'Báo cáo', ChartNoAxesColumn]],
   },
 };
 
