@@ -58,9 +58,29 @@ Tài liệu chi phí có ghi nhận tại tuần 5 chưa có khoản tiền mặ
 
 ### Bước để đóng nghiệm thu
 
-1. Trên Supabase project mục tiêu, chạy `supabase/07_admin_create_repair_order.sql`, sau đó `supabase/08_technician_quotes_and_progress.sql` (các schema/policy cơ sở phải có trước).
-2. Dùng dữ liệu thử và tài khoản admin, KTV được phân công, khách hàng; chạy toàn bộ luồng và xác nhận phiếu, báo giá, tổng tiền, quyền truy cập và lịch sử trong DB/UI.
-3. Ghi kết quả pass/fail, ảnh/chứng cứ, lỗi còn lại và người nghiệm thu vào hồ sơ này; thay nhãn “đang chờ” bằng kết quả thực tế.
+1. Đã xác nhận RPC 07, 08, 10 và bucket 09 hiện diện trên Supabase `main` (PRODUCTION); không cần chạy lại trên môi trường này. Nếu dùng staging mới, chạy schema/policy cơ sở rồi migration theo [`supabase/README.md`](supabase/README.md).
+2. Trên staging, dùng tài khoản admin, KTV được phân công và khách hàng để chạy toàn bộ luồng; xác nhận phiếu, báo giá, tổng tiền, quyền truy cập và lịch sử trong DB/UI. Tài khoản kiểm thử hiện chưa có trong workspace.
+3. Bổ sung ảnh/chứng cứ, lỗi còn lại và người nghiệm thu sau khi chạy staging; khi chưa có kiểm thử này, giữ trạng thái nghiệm thu tích hợp là “đang chờ”.
 4. Đối chiếu WBS/ClickUp hiện hành và bổ sung timesheet, thanh toán, cam kết chi để cập nhật tiến độ và các chỉ số chi phí.
 
 **Tài liệu liên quan:** [`supabase/README.md`](supabase/README.md), [`supabase/07_admin_create_repair_order.sql`](supabase/07_admin_create_repair_order.sql), [`supabase/08_technician_quotes_and_progress.sql`](supabase/08_technician_quotes_and_progress.sql).
+
+## 6. Kiểm tra Supabase mục tiêu ngày 30/11/2026
+
+Đã kiểm tra phiên Supabase Dashboard đang mở: project `phongvu-help-center`, nhánh `main` được gắn nhãn **PRODUCTION**. Cấu hình `.env.local` của ứng dụng trỏ tới cùng project. Vì vậy chỉ thực hiện truy vấn kiểm tra chỉ đọc; không chạy lại migration hoặc tạo dữ liệu thử trên production.
+
+| Kiểm tra | Kết quả |
+|---|---|
+| RPC `admin_create_repair_order` | Đã tồn tại với tham số `(uuid, uuid)` |
+| RPC `technician_save_repair_quote` | Đã tồn tại với tham số `(uuid, jsonb)` |
+| RPC `customer_approve_repair_quote` | Đã tồn tại với tham số `(uuid)` |
+| RPC `technician_update_repair_status` | Đã tồn tại với tham số `(uuid, text)` |
+| RPC `lookup_bookings_by_phone` | Đã tồn tại với tham số `(text)` |
+| Bucket `catalog-images` | Đã tồn tại, `public = true` |
+| Tài khoản và dữ liệu theo vai trò | 1 admin, 2 KTV, 4 khách hàng; 8 lịch hẹn; 2 phiếu sửa chữa |
+| Đăng nhập và chạy luồng qua giao diện bằng ba tài khoản | Chưa kiểm thử: không có bộ thông tin đăng nhập kiểm thử trong workspace |
+| Tạo ca thử và gọi luồng ghi dữ liệu trên production | Không thực hiện |
+
+**Kết quả migration:** các migration cần cho luồng chính (07, 08, 10) và bucket của bước 09 đã hiện diện trong schema mục tiêu; không cần áp dụng lại. SQL Editor cũng đang lưu truy vấn bước 10 với trạng thái `Success. No rows returned`. Không có lỗi truy vấn chỉ đọc trong lần kiểm tra này.
+
+**Giới hạn nghiệm thu:** kết quả trên chỉ xác nhận sự tồn tại của RPC/bucket và số lượng dữ liệu tổng hợp; chưa chứng minh các thao tác CRUD, RLS và lịch sử hoạt động xuyên suốt khi đăng nhập lần lượt dưới vai trò admin, KTV được giao và khách hàng. Cần chạy bộ kiểm thử trên staging hoặc cung cấp tài khoản kiểm thử đã được cấp quyền; không dùng dữ liệu thật để thử luồng ghi trên nhánh production.
