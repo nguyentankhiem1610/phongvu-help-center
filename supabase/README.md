@@ -15,6 +15,7 @@ Mở **SQL Editor** trong Supabase Dashboard, copy nội dung từng file và ch
 | 7 | `07_admin_create_repair_order.sql` | RPC tiếp nhận lịch hẹn, giao KTV và ghi lịch sử | Sau bước 2; chạy một lần trên dự án hiện có |
 | 8 | `08_technician_quotes_and_progress.sql` | RPC cập nhật tiến độ, lưu báo giá và duyệt báo giá | Sau bước 2; chạy một lần trên dự án hiện có |
 | 9 | `09_catalog_image_storage.sql` | Bucket lưu ảnh laptop hiển thị trên trang chủ | Sau bước 2; chạy một lần trên dự án hiện có |
+| 10 | `10_booking_phone_lookup.sql` | RPC tra cứu lịch hẹn theo số điện thoại có kiểm tra quyền | Sau bước 2; chạy một lần trên dự án hiện có |
 
 ## Hướng dẫn chi tiết
 
@@ -48,6 +49,9 @@ Nếu đã chạy file bước 7, chỉ cần chạy file bước 8. Nếu chưa
 Chạy `09_catalog_image_storage.sql` sau bước 2. Admin mở mục **Ảnh laptop** để thêm mẫu laptop hoặc cập nhật ảnh cho mẫu đã có. Có thể upload JPEG/PNG/WebP tối đa 5 MB hoặc nhập URL ảnh; ảnh upload lưu tại bucket `catalog-images` và URL được lưu vào `popular_laptops.image_url`.
 
 Nếu dự án đã cài các SQL cơ sở, chỉ cần chạy bước 9 một lần để bật upload ảnh; trường `image_url` và `image_source_url` đã có trong schema hiện tại.
+
+### Bước 10: Tra cứu lịch hẹn bằng số điện thoại
+Chạy `10_booking_phone_lookup.sql`. Trang **Tra cứu tiến độ** nhận mã lịch hẹn hoặc số điện thoại; nếu số điện thoại khớp nhiều lịch thì người dùng chọn lịch cần xem. RPC chỉ trả các lịch mà role hiện tại được phép xem (khách xem lịch của mình, KTV xem lịch đã được giao, admin xem tất cả).
 
 ## Lưu ý quan trọng
 

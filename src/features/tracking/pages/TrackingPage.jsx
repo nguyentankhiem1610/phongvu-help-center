@@ -13,6 +13,7 @@ export default function TrackingPage() {
   const { user } = useAuth();
   const [trackingCode, setTrackingCode] = useState(searchParams.get('code') || '');
   const [booking, setBooking] = useState(null);
+  const [matchingBookings, setMatchingBookings] = useState([]);
   const [searched, setSearched] = useState(false);
   const [loading, setLoading] = useState(false);
   const [approving, setApproving] = useState(false);
@@ -20,18 +21,31 @@ export default function TrackingPage() {
   const [message, setMessage] = useState('');
 
   const searchBooking = useCallback(async (code) => {
-    const normalizedCode = code.trim().toUpperCase();
-    if (!normalizedCode) { setError('Vui lòng nhập mã lịch hẹn để tra cứu.'); return; }
+    const searchValue = code.trim();
+    const phoneDigits = searchValue.replace(/\D/g, '');
+    const looksLikePhone = /^[+\d\s().-]+$/.test(searchValue);
+    const isPhoneLookup = phoneDigits.length >= 8 && looksLikePhone;
+    if (!searchValue) { setError('Nhập mã lịch hẹn hoặc số điện thoại để tra cứu.'); return; }
+    if (looksLikePhone && phoneDigits.length < 8) { setError('Số điện thoại cần có ít nhất 8 chữ số.'); return; }
     if (!user) { setError('Đăng nhập để tra cứu lịch hẹn thuộc tài khoản của bạn.'); setSearched(true); return; }
     setLoading(true);
     setError('');
     setMessage('');
     setBooking(null);
+    setMatchingBookings([]);
     setSearched(true);
     try {
-      const result = await bookingService.getBookingByCode(normalizedCode);
-      setBooking(result);
-      if (!result) setError('Không tìm thấy lịch hẹn trong các hồ sơ bạn có quyền xem.');
+      if (isPhoneLookup) {
+        const results = await bookingService.getBookingsByPhone(phoneDigits);
+        setMatchingBookings(results);
+        if (results.length === 1) setBooking(results[0]);
+        if (!results.length) setError('Không tìm thấy lịch hẹn phù hợp với số điện thoại trong hồ sơ bạn có quyền xem.');
+      } else {
+        const result = await bookingService.getBookingByCode(searchValue.toUpperCase());
+        setBooking(result);
+        setMatchingBookings(result ? [result] : []);
+        if (!result) setError('Không tìm thấy lịch hẹn trong các hồ sơ bạn có quyền xem.');
+      }
     } catch (lookupError) {
       setError(lookupError.message || 'Không thể tra cứu lịch hẹn trên Supabase.');
     } finally {
@@ -69,10 +83,11 @@ export default function TrackingPage() {
 
   return <div className="container page-space tracking-page">
     <div className="breadcrumbs">Trang chủ <span>›</span> Tra cứu tiến độ</div>
-    <div className="tracking-intro"><div className="tracking-illustration"><ClipboardList size={54} /><span><Search size={25} /></span></div><span className="workspace-eyebrow">CẬP NHẬT TRẠNG THÁI</span><h1>Theo dõi thiết bị của bạn</h1><p>Tra cứu lịch hẹn trong các hồ sơ Supabase mà tài khoản của bạn được phép xem.</p>
-      <form className="tracking-search" onSubmit={handleSearch}><label htmlFor="tracking-code">Mã lịch hẹn</label><div><input id="tracking-code" value={trackingCode} onChange={(event) => setTrackingCode(event.target.value)} placeholder="Ví dụ: PV-CUS-MINH-01" /><button type="submit" disabled={loading}><Search size={17} />{loading ? 'Đang tra cứu…' : 'Tra cứu'}</button></div>{error && <small role="alert">{error}</small>}</form>
+    <div className="tracking-intro"><div className="tracking-illustration"><ClipboardList size={54} /><span><Search size={25} /></span></div><span className="workspace-eyebrow">CẬP NHẬT TRẠNG THÁI</span><h1>Theo dõi thiết bị của bạn</h1><p>Tra cứu bằng mã lịch hẹn hoặc số điện thoại trong các hồ sơ bạn có quyền xem.</p>
+      <form className="tracking-search" onSubmit={handleSearch}><label htmlFor="tracking-code">Mã lịch hẹn hoặc số điện thoại</label><div><input id="tracking-code" value={trackingCode} onChange={(event) => setTrackingCode(event.target.value)} placeholder="Ví dụ: PV-CUS-MINH-01 hoặc 0901234567" /><button type="submit" disabled={loading}><Search size={17} />{loading ? 'Đang tra cứu…' : 'Tra cứu'}</button></div>{error && <small role="alert">{error}</small>}</form>
       {!user && <p className="role-feedback">Để bảo vệ dữ liệu khách hàng, hãy <Link to="/login">đăng nhập</Link> trước khi tra cứu.</p>}
     </div>
+    {matchingBookings.length > 1 && !booking && <section className="tracking-matches"><div><span className="workspace-eyebrow">CÓ {matchingBookings.length} LỊCH HẸN PHÙ HỢP</span><h2>Chọn lịch cần xem</h2></div>{matchingBookings.map((match) => <button className="tracking-match-option" key={match.id} onClick={() => setBooking(match)}><span><strong>{match.code}</strong><small>{match.device_model} · {formatDateTime(match.scheduled_at)}</small></span><span className="tracking-match-status">{statusLabels[match.status] || match.status}</span></button>)}</section>}
     {booking && <section className="tracking-result"><div className="tracking-result-head"><div><span className="workspace-eyebrow">KẾT QUẢ TỪ SUPABASE</span><h2>{booking.code}</h2><p>{booking.service?.name || 'Dịch vụ'} · {booking.device_model}</p></div><span className="tracking-current"><i />{statusLabels[booking.status] || booking.status}</span></div>
       <div className="tracking-device"><div className="tracking-device-icon"><Wrench size={22} /></div><div><strong>{booking.customer_name}</strong><span>Lịch tiếp nhận: {formatDateTime(booking.scheduled_at)}</span></div></div>
       {message && <p className="role-feedback success" role="status">{message}</p>}
