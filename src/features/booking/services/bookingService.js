@@ -28,11 +28,18 @@ export const bookingService = {
   async getBookingByCode(code) {
     const { data, error } = await requireSupabase()
       .from('bookings')
-      .select('id, code, customer_name, device_model, scheduled_at, service_location, status, service:services(name), events:service_events(event_type, old_status, new_status, message, created_at, customer_visible)')
+      .select('id, code, customer_name, device_model, scheduled_at, service_location, status, service:services(name), repair_order:repair_orders(id, code, status, total_amount, details:repair_order_details(id, item_name, quantity, unit_price, line_total, warranty_months)), events:service_events(event_type, old_status, new_status, message, created_at, customer_visible)')
       .eq('code', code.trim().toUpperCase())
       .maybeSingle();
     if (error) throw error;
     return data;
+  },
+
+  async approveRepairQuote(repairOrderId) {
+    const { error } = await requireSupabase().rpc('customer_approve_repair_quote', {
+      p_repair_order_id: repairOrderId,
+    });
+    return { error };
   },
 
   async updateBooking(id, data) {

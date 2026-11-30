@@ -12,6 +12,8 @@ Mở **SQL Editor** trong Supabase Dashboard, copy nội dung từng file và ch
 | 4 | `04_seed.sql` | Dữ liệu mẫu (dịch vụ, laptop, linh kiện, booking) | Ngay sau bước 3 |
 | 5 | `05_bootstrap_admin.sql` | Nâng tài khoản đầu tiên thành Admin | Sau khi đăng ký tài khoản trên app |
 | 6 | `06_seed_customers.sql` | *(Tùy chọn)* Tạo dữ liệu demo cho KTV + khách hàng | Sau khi đăng ký đủ 6 tài khoản mẫu |
+| 7 | `07_admin_create_repair_order.sql` | RPC tiếp nhận lịch hẹn, giao KTV và ghi lịch sử | Sau bước 2; chạy một lần trên dự án hiện có |
+| 8 | `08_technician_quotes_and_progress.sql` | RPC cập nhật tiến độ, lưu báo giá và duyệt báo giá | Sau bước 2; chạy một lần trên dự án hiện có |
 
 ## Hướng dẫn chi tiết
 
@@ -30,6 +32,16 @@ Cần đăng ký trước 6 tài khoản trên app:
 - 4 khách hàng: `quocbao@gmail.com`, `minhanh@gmail.com`, `thuha@gmail.com`, `giahan@gmail.com`
 
 Sau đó chạy `06_seed_customers.sql` để tạo booking và phiếu sửa chữa mẫu.
+
+### Bước 7: Bật luồng tiếp nhận và phân công
+Chạy `07_admin_create_repair_order.sql` sau khi đã tạo schema và chính sách RLS. Trên trang **Quản lý lịch hẹn**, quản trị viên chọn một kỹ thuật viên đang hoạt động rồi bấm **Tiếp nhận & giao việc**. Database sẽ tạo phiếu sửa chữa, gắn khách hàng và kỹ thuật viên, chuyển lịch sang `in_progress`, đồng thời ghi sự kiện để khách hàng có thể xem lịch sử.
+
+Nếu dự án đã cài các SQL bước 1–6, chỉ cần chạy file bước 7 để bổ sung RPC; không cần chạy lại seed.
+
+### Bước 8: Bật báo giá và cập nhật tiến độ
+Chạy `08_technician_quotes_and_progress.sql`. KTV mở công việc để bắt đầu kiểm tra, lập báo giá và cập nhật hoàn tất/bàn giao. Khách hàng xem báo giá trong trang tra cứu lịch hẹn và duyệt trước khi trạng thái chuyển sang đang sửa chữa. Các cập nhật này ghi lịch sử trong cùng transaction; client không được sửa trực tiếp dòng báo giá hay trạng thái phiếu.
+
+Nếu đã chạy file bước 7, chỉ cần chạy file bước 8. Nếu chưa, chạy lần lượt bước 7 rồi bước 8. Chạy lại file bước 8 được; các quyền cập nhật trực tiếp bị thu hồi để buộc thao tác qua RPC có kiểm tra vai trò.
 
 ## Lưu ý quan trọng
 
