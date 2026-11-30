@@ -4,18 +4,17 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { ROLE_HOME, ROLE_LABELS } from '../../constants/roles';
 
-const links = [
-  ['/','Trang chủ'],
-  ['/services','Dịch vụ sửa chữa'],
-  ['/booking','Đặt lịch hẹn'],
-  ['/tracking','Tra cứu tiến độ'],
-];
-
 export default function Header() {
   const [search, setSearch] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const links = [
+    ['/','Trang chủ'],
+    ['/services','Dịch vụ sửa chữa'],
+    ...(user?.role === 'customer' || !user ? [['/booking','Đặt lịch hẹn']] : [[ROLE_HOME[user.role] || '/', `Không gian ${ROLE_LABELS[user.role] || ''}`]]),
+    ['/tracking','Tra cứu tiến độ'],
+  ];
 
   const submitSearch = (event) => {
     event.preventDefault();
@@ -25,7 +24,7 @@ export default function Header() {
 
   return (
     <>
-      <div className="announcement"><span>PHONG VŨ HELP CENTER</span> Chăm sóc laptop, an tâm mỗi ngày <Link to="/booking">Đặt lịch ngay <ArrowUpRight size={14} /></Link></div>
+      <div className="announcement"><span>PHONG VŨ HELP CENTER</span> Chăm sóc laptop, an tâm mỗi ngày <Link to={user ? ROLE_HOME[user.role] || '/' : '/booking'}>{user ? `Vào không gian ${ROLE_LABELS[user.role] || ''}` : 'Đặt lịch ngay'} <ArrowUpRight size={14} /></Link></div>
       <div className="utility"><div className="container"><span><MapPin size={13} /> Một điểm tiếp nhận · TP. Hồ Chí Minh</span><div><a href="https://phongvu.vn/" target="_blank" rel="noreferrer">Trang mua sắm Phong Vũ <ArrowUpRight size={12} /></a><span><Headphones size={13} /> Hỗ trợ dịch vụ</span></div></div></div>
       <header className="site-header">
         <div className="container header-inner">

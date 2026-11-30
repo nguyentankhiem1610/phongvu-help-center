@@ -28,7 +28,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <HomePage /> },
       { path: 'services', element: <ServicesPage /> },
-      { path: 'booking', element: <BookingPage /> },
+      { path: 'booking', element: <RequireRole roles={[ROLES.CUSTOMER]}><BookingPage /></RequireRole> },
       { path: 'tracking', element: <TrackingPage /> },
       { path: 'track', element: <Navigate to="/tracking" replace /> },
       { path: 'login', element: <LoginPage /> },
