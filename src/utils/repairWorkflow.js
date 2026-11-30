@@ -1,0 +1,13 @@
+export const REPAIR_PROGRESS_ACTIONS = Object.freeze({
+  received: Object.freeze({ nextStatus: 'diagnosing', label: 'Bắt đầu kiểm tra' }),
+  repairing: Object.freeze({ nextStatus: 'completed', label: 'Đánh dấu đã sửa xong' }),
+  completed: Object.freeze({ nextStatus: 'delivered', label: 'Xác nhận đã bàn giao' }),
+});
+
+export function canSaveRepairQuote(status) {
+  return status === 'diagnosing';
+}
+
+export function canApproveRepairQuote(status) {
+  return status === 'pending_approval';
+}
