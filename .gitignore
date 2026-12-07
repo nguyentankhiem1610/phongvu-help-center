@@ -1,6 +1,5 @@
 # Dependencies
 node_modules
-package-lock.json
 
 # Build output
 dist
@@ -11,6 +10,7 @@ build
 # Environment variables & secrets
 .env
 .env.*
+!.env.example
 .env.local
 .env.development
 .env.production

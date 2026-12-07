@@ -89,11 +89,12 @@ phongvu-help-center/
 | Trang | URL | Mô tả |
 |---|---|---|
 | Trang chủ | `/` | Giới thiệu dịch vụ, CTA đặt lịch |
-| Dịch vụ | `/services` | Danh sách dịch vụ sửa chữa & bảo dưỡng |
-| Đặt lịch | `/booking` | Form đặt lịch hỗ trợ kỹ thuật |
-| Tra cứu | `/tracking` | Tra cứu tiến độ bằng mã đơn hàng |
-| Đăng nhập | `/login` | Đăng nhập bằng email + mật khẩu |
+| Dịch vụ | `/services` | Danh sách dịch vụ sửa chữa & bảo dưỡng (hỗ trợ tìm kiếm qua `?q=`) |
+| Đặt lịch | `/booking` | Form đặt lịch hỗ trợ kỹ thuật (yêu cầu đăng nhập khách hàng) |
+| Tra cứu | `/tracking` | Tra cứu tiến độ bằng mã lịch hẹn hoặc số điện thoại |
+| Đăng nhập | `/login` | Đăng nhập, ghi nhớ phiên và yêu cầu đặt lại mật khẩu |
 | Đăng ký | `/register` | Tạo tài khoản mới (mặc định role = customer) |
+| Đặt lại mật khẩu | `/reset-password` | Cập nhật mật khẩu mới từ liên kết email Supabase |
 
 ### 👤 Khách hàng (`/customer`)
 
@@ -115,9 +116,10 @@ phongvu-help-center/
 |---|---|---|
 | Dashboard | `/admin` | Thống kê tổng quan hệ thống |
 | Quản lý đơn hàng | `/admin/bookings` | Duyệt, phân công, cập nhật tất cả đơn |
-| Quản lý KTV | `/admin/technicians` | Danh sách KTV, phân quyền, duyệt đơn ứng tuyển |
-| Quản lý linh kiện | `/admin/parts` | Kho linh kiện, giá, số lượng tồn, upload ảnh |
-| Báo cáo | `/admin/reports` | Thống kê doanh thu, đơn hàng, hiệu suất |
+| Quản lý KTV | `/admin/technicians` | Danh sách tài khoản, phân quyền admin/KTV/khách |
+| Quản lý linh kiện | `/admin/parts` | Danh mục linh kiện, giá, tồn kho tham khảo, upload ảnh |
+| Ảnh laptop | `/admin/laptops` | Quản lý danh mục laptop phổ biến và ảnh hiển thị trang chủ |
+| Báo cáo | `/admin/reports` | Thống kê lịch hẹn, tỷ lệ hoàn tất và báo giá |
 
 ---
 
@@ -152,8 +154,8 @@ Khách đặt lịch        Admin duyệt         KTV nhận việc        KTV b
 
 ### Yêu cầu hệ thống
 
-- **Node.js** ≥ 18
-- **npm** ≥ 9 (hoặc pnpm/yarn)
+- **Node.js** `^20.19.0` hoặc `>= 22.12.0` (theo yêu cầu của Vite 8)
+- **npm** ≥ 10
 - **Git**
 - Tài khoản **Supabase** (miễn phí tại [supabase.com](https://supabase.com))
 
@@ -162,8 +164,10 @@ Khách đặt lịch        Admin duyệt         KTV nhận việc        KTV b
 ```bash
 git clone https://github.com/nguyentankhiem1610/phongvu-help-center
 cd phongvu-help-center
-npm install
+npm ci    # Hoặc dùng `npm install` nếu cập nhật thêm package mới
 ```
+
+> 💡 Lockfile `package-lock.json` được quản lý trong repository để bảo đảm phiên bản thư viện đồng nhất giữa các thành viên.
 
 ### Bước 2 — Cấu hình biến môi trường
 
@@ -208,6 +212,11 @@ Mở **SQL Editor** trong Supabase Dashboard, chạy các file SQL **theo đúng
 | 4 | `supabase/04_seed.sql` | Dữ liệu mẫu (dịch vụ, laptop, linh kiện, booking) |
 | 5 | `supabase/05_bootstrap_admin.sql` | Nâng tài khoản đầu tiên thành Admin |
 | 6 | `supabase/06_seed_customers.sql` | *(Tùy chọn)* Dữ liệu demo cho KTV + khách |
+| 7 | `supabase/07_admin_create_repair_order.sql` | RPC tiếp nhận lịch hẹn & tạo phiếu sửa chữa |
+| 8 | `supabase/08_technician_quotes_and_progress.sql` | RPC lập/duyệt báo giá & cập nhật tiến độ |
+| 9 | `supabase/09_catalog_image_storage.sql` | Bucket ảnh laptop hiển thị trên trang chủ |
+| 10 | `supabase/10_booking_phone_lookup.sql` | RPC tra cứu lịch hẹn bằng số điện thoại |
+| 11 | `supabase/11_booking_future_schedule.sql` | Trigger chặn khách đặt lịch ở thời điểm quá khứ |
 
 ### Tạo Admin đầu tiên
 

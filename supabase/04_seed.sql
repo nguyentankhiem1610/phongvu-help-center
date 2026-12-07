@@ -94,12 +94,12 @@ FROM (VALUES
   ('PV-DEMO-003', 'Lê Quốc Bảo', 'quocbao@gmail.com',  '0934567890', 'DEMO-UPGRADE',
    'Dell Inspiron 15',     ARRAY['Máy chạy chậm, thường xuyên bị treo']::text[],
    'Cần tư vấn nâng cấp SSD.',
-   interval '1 day', 'store', NULL, 'in_progress'),
+   interval '1 day', 'store', NULL, 'confirmed'),
 
   ('PV-DEMO-004', 'Phạm Thu Hà', 'thuha@gmail.com', '0987654321', 'DEMO-SOFTWARE',
    'Lenovo IdeaPad Slim 5', ARRAY['Máy chạy chậm, thường xuyên bị treo']::text[],
    'Cần cài lại hệ điều hành và phần mềm văn phòng.',
-   interval '-2 days', 'store', NULL, 'completed')
+   interval '4 days', 'store', NULL, 'pending')
 ) AS sample(code, customer_name, email, phone_number, service_code, device_model,
             common_issue_tags, issue_description, schedule_offset, service_location, service_address, status)
 JOIN public.services AS service ON service.code = sample.service_code

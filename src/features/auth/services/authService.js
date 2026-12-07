@@ -22,6 +22,19 @@ export const authService = {
     if (error) throw error;
   },
 
+  async requestPasswordReset(email) {
+    const normalizedEmail = email.trim();
+    const redirectTo = typeof window !== 'undefined' ? `${window.location.origin}/reset-password` : undefined;
+    const { error } = await requireSupabase().auth.resetPasswordForEmail(normalizedEmail, { redirectTo });
+    if (error) throw error;
+  },
+
+  async updatePassword(newPassword) {
+    const { data, error } = await requireSupabase().auth.updateUser({ password: newPassword });
+    if (error) throw error;
+    return data;
+  },
+
   async getCurrentUser() {
     const { data: { user }, error } = await requireSupabase().auth.getUser();
     if (error) throw error;

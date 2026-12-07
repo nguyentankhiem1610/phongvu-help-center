@@ -9,6 +9,7 @@ import BookingPage from '../features/booking/pages/BookingPage';
 import TrackingPage from '../features/tracking/pages/TrackingPage';
 import LoginPage from '../features/auth/pages/LoginPage';
 import RegisterPage from '../features/auth/pages/RegisterPage';
+import ResetPasswordPage from '../features/auth/pages/ResetPasswordPage';
 import CustomerDashboard from '../features/customer/pages/CustomerDashboard';
 import MyBookingsPage from '../features/customer/pages/MyBookingsPage';
 import TechnicianDashboard from '../features/technician/pages/TechnicianDashboard';
@@ -33,6 +34,7 @@ export const router = createBrowserRouter([
       { path: 'track', element: <Navigate to="/tracking" replace /> },
       { path: 'login', element: <LoginPage /> },
       { path: 'register', element: <RegisterPage /> },
+      { path: 'reset-password', element: <ResetPasswordPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

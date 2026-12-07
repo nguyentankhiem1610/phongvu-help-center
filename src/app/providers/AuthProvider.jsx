@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AuthContext } from '../../context/AuthContext';
 import { authService } from '../../features/auth/services/authService';
-import { supabase, supabaseConfigured } from '../../services/supabase';
+import { supabase, supabaseConfigured, setAuthPersistence } from '../../services/supabase';
 
 function combineUser(authUser, profile) {
   if (!authUser || !profile || !profile.is_active) return null;
@@ -85,8 +85,9 @@ export function AuthProvider({ children }) {
     };
   }, [loadUser]);
 
-  const login = useCallback(async (email, password) => {
+  const login = useCallback(async (email, password, options = {}) => {
     setError('');
+    setAuthPersistence(options.rememberMe !== false);
     const { user: authUser } = await authService.login(email, password);
     const profileUser = await loadUser(authUser);
     if (!profileUser) throw new Error('Tài khoản không có quyền truy cập hoặc chưa được kích hoạt.');
@@ -107,7 +108,20 @@ export function AuthProvider({ children }) {
     setError('');
   }, []);
 
-  const value = useMemo(() => ({ user, loading, error, login, register, logout }), [user, loading, error, login, register, logout]);
+  const requestPasswordReset = useCallback(async (email) => {
+    setError('');
+    await authService.requestPasswordReset(email);
+  }, []);
+
+  const updatePassword = useCallback(async (newPassword) => {
+    setError('');
+    return authService.updatePassword(newPassword);
+  }, []);
+
+  const value = useMemo(
+    () => ({ user, loading, error, login, register, logout, requestPasswordReset, updatePassword }),
+    [user, loading, error, login, register, logout, requestPasswordReset, updatePassword],
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

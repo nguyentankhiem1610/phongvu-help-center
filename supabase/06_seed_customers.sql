@@ -64,7 +64,7 @@ SELECT sample.code, customer.id, customer.full_name, customer.email,
 FROM (VALUES
   ('PV-CUS-QUOC-01',   'quocbao@gmail.com',  'DEMO-UPGRADE', 'Dell Inspiron 15',
    ARRAY['Máy chạy chậm, thường xuyên bị treo']::text[],
-   'Khách cần nâng cấp SSD và kiểm tra hiệu năng.', interval '2 days', 'confirmed'),
+   'Khách cần nâng cấp SSD và kiểm tra hiệu năng.', interval '2 days', 'in_progress'),
 
   ('PV-CUS-MINH-01',   'minhanh@gmail.com',  'DEMO-DIAG',    'ASUS Vivobook 15',
    ARRAY['Máy nóng, quạt kêu to']::text[],

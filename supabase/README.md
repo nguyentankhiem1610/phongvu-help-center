@@ -16,6 +16,7 @@ Mở **SQL Editor** trong Supabase Dashboard, copy nội dung từng file và ch
 | 8 | `08_technician_quotes_and_progress.sql` | RPC cập nhật tiến độ, lưu báo giá và duyệt báo giá | Sau bước 2; chạy một lần trên dự án hiện có |
 | 9 | `09_catalog_image_storage.sql` | Bucket lưu ảnh laptop hiển thị trên trang chủ | Sau bước 2; chạy một lần trên dự án hiện có |
 | 10 | `10_booking_phone_lookup.sql` | RPC tra cứu lịch hẹn theo số điện thoại có kiểm tra quyền | Sau bước 2; chạy một lần trên dự án hiện có |
+| 11 | `11_booking_future_schedule.sql` | Trigger chặn khách đặt lịch ở thời điểm quá khứ | Sau bước 2; chạy một lần trên dự án hiện có |
 
 ## Hướng dẫn chi tiết
 
@@ -52,6 +53,9 @@ Nếu dự án đã cài các SQL cơ sở, chỉ cần chạy bước 9 một l
 
 ### Bước 10: Tra cứu lịch hẹn bằng số điện thoại
 Chạy `10_booking_phone_lookup.sql`. Trang **Tra cứu tiến độ** nhận mã lịch hẹn hoặc số điện thoại; nếu số điện thoại khớp nhiều lịch thì người dùng chọn lịch cần xem. RPC chỉ trả các lịch mà role hiện tại được phép xem (khách xem lịch của mình, KTV xem lịch đã được giao, admin xem tất cả).
+
+### Bước 11: Chặn tạo lịch hẹn ở thời điểm quá khứ
+Chạy `11_booking_future_schedule.sql`. Tạo trigger `BEFORE INSERT` trên `public.bookings` để từ chối yêu cầu đặt lịch mới từ khách hàng có `scheduled_at <= now()`, bảo đảm thống nhất giữa giao diện và máy chủ mà không ảnh hưởng dữ liệu mẫu lịch sử hay thao tác cập nhật trạng thái đơn cũ.
 
 ## Lưu ý quan trọng
 
