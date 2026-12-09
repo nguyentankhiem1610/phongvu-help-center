@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../../hooks/useAuth';
 import { supabase } from '../../../services/supabase';
+import { getAuthErrorMessage } from '../../../utils/authErrors';
 
 export default function ResetPasswordPage() {
   const [password, setPassword] = useState('');
@@ -59,7 +60,7 @@ export default function ResetPasswordPage() {
       await updatePassword(password);
       setDone(true);
     } catch (updateError) {
-      setError(updateError.message || 'Không thể cập nhật mật khẩu. Liên kết có thể đã hết hạn.');
+      setError(getAuthErrorMessage(updateError));
     } finally {
       setSubmitting(false);
     }

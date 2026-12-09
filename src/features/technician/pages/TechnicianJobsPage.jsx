@@ -24,7 +24,7 @@ export default function TechnicianJobsPage() {
 
   const loadJobs = useCallback(async () => {
     const { data, error: queryError } = await requireSupabase().from('repair_orders')
-      .select('id, code, device_info, status, total_amount, received_at, booking:bookings(code, customer_name, scheduled_at, service:services(name)), details:repair_order_details(id, item_name, quantity, unit_price, line_total, warranty_months, note)')
+      .select('id, code, device_info, status, total_amount, received_at, booking:bookings(code, customer_name, scheduled_at, service:services(name)), details:repair_order_details(id, component_id, item_name, quantity, unit_price, line_total, warranty_months, note)')
       .eq('technician_id', user.id)
       .order('received_at', { ascending: false });
     if (queryError) throw queryError;
@@ -59,6 +59,7 @@ export default function TechnicianJobsPage() {
         })),
         ...(componentResult.data || []).map((component) => ({
           catalog_id: `component-${component.id}`,
+          component_id: component.id,
           category: component.category,
           name: component.name,
           price: Number(component.unit_price) || 0,
@@ -114,6 +115,7 @@ export default function TechnicianJobsPage() {
         item_name: item.name.trim(),
         quantity: Number(item.quantity),
         unit_price: Number(item.price),
+        ...(item.component_id ? { component_id: Number(item.component_id) } : {}),
         warranty_months: Number(item.warranty_months) || 0,
         note: null,
       }));
@@ -136,7 +138,7 @@ export default function TechnicianJobsPage() {
       <div className="workspace-table-wrap"><table className="workspace-table"><thead><tr><th>Mã sửa chữa</th><th>Dịch vụ & thiết bị</th><th>Khách hàng</th><th>Lịch tiếp nhận</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>{rows.map((job) => <tr key={job.id}><td><strong className="table-code">{job.code}</strong><small>{job.booking?.code || 'Không có lịch hẹn'}</small></td><td><strong>{job.booking?.service?.name || 'Sửa chữa'}</strong><small>{job.device_info}</small></td><td>{job.booking?.customer_name || 'Khách hàng'}</td><td><span className="table-date"><CalendarDays size={14} />{formatDateTime(job.booking?.scheduled_at || job.received_at)}</span></td><td><StatusPill tone={REPAIR_STATUS_TONES[job.status] || 'gray'}>{REPAIR_STATUS_LABELS[job.status] || job.status}</StatusPill></td><td><button className="button secondary job-open-button" onClick={() => { setSelectedJobId(job.id); setError(''); setMessage(''); }}>Chi tiết & cập nhật</button></td></tr>)}</tbody></table>{loading && <div className="table-no-results">Đang tải công việc từ Supabase…</div>}{!loading && !error && !rows.length && <div className="table-no-results">Chưa có công việc được giao cho bạn.</div>}</div><div className="table-footer">Hiển thị {rows.length} trên {jobs.length} công việc</div>
       {selectedJob && <section className="technician-job-detail"><div className="technician-job-detail-head"><div><span className="workspace-eyebrow">CHI TIẾT CÔNG VIỆC</span><h2>{selectedJob.code} · {selectedJob.device_info}</h2><p>{selectedJob.booking?.customer_name || 'Khách hàng'} · {selectedJob.booking?.service?.name || 'Dịch vụ sửa chữa'}</p></div><StatusPill tone={REPAIR_STATUS_TONES[selectedJob.status] || 'gray'}>{REPAIR_STATUS_LABELS[selectedJob.status] || selectedJob.status}</StatusPill></div>
         {REPAIR_PROGRESS_ACTIONS[selectedJob.status] && <button className="home-button technician-progress-button" onClick={() => void updateProgress(selectedJob, REPAIR_PROGRESS_ACTIONS[selectedJob.status].nextStatus)} disabled={pending}><Wrench size={16} />{pending ? 'Đang lưu…' : REPAIR_PROGRESS_ACTIONS[selectedJob.status].label}</button>}
-        {canSaveRepairQuote(selectedJob.status) && <>{quoteCatalogError && <p className="quote-status-note">{quoteCatalogError}</p>}<QuoteEditor key={selectedJob.id} initialItems={selectedJob.details?.map((item) => ({ id: item.id, name: item.item_name, quantity: item.quantity, price: item.unit_price, warranty_months: item.warranty_months })) || []} catalogItems={quoteCatalog} onSave={saveQuote} saving={pending} /></>}
+        {canSaveRepairQuote(selectedJob.status) && <>{quoteCatalogError && <p className="quote-status-note">{quoteCatalogError}</p>}<QuoteEditor key={selectedJob.id} initialItems={selectedJob.details?.map((item) => ({ id: item.id, component_id: item.component_id, name: item.item_name, quantity: item.quantity, price: item.unit_price, warranty_months: item.warranty_months })) || []} catalogItems={quoteCatalog} onSave={saveQuote} saving={pending} /></>}
         {selectedJob.status === 'pending_approval' && <><p className="quote-status-note">Đang chờ khách hàng duyệt báo giá. Khi được duyệt, trạng thái sẽ chuyển sang đang sửa chữa.</p>{selectedJob.details?.length > 0 && <QuoteTable quotes={selectedJob.details} />}</>}
         {!['diagnosing', 'pending_approval'].includes(selectedJob.status) && selectedJob.details?.length > 0 && <QuoteTable quotes={selectedJob.details} />}
         {selectedJob.status === 'delivered' && <p className="quote-status-note">Thiết bị đã được bàn giao và công việc đã hoàn tất.</p>}

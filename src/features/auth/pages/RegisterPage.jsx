@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../../hooks/useAuth';
 import { CONTACT_PHONE_PATTERN, isValidContactPhone } from '../../../utils/validators';
+import { getAuthErrorMessage } from '../../../utils/authErrors';
 
 const initial = { name: '', email: '', phone: '', password: '', confirmPassword: '' };
 
@@ -25,7 +26,7 @@ export default function RegisterPage() {
         : 'Đã tạo yêu cầu tài khoản. Hãy xác nhận email để hoàn tất đăng ký. Vai trò mặc định là khách hàng.');
       setForm(initial);
     } catch (error) {
-      setMessage(error.message || 'Không thể tạo tài khoản. Hãy thử lại.');
+      setMessage(getAuthErrorMessage(error));
     } finally {
       setSubmitting(false);
     }
@@ -38,7 +39,7 @@ export default function RegisterPage() {
       <div className="auth-fields-row"><label>Email<input type="email" name="email" value={form.email} onChange={update} placeholder="ban@email.com" autoComplete="email" required /></label><label>Số điện thoại<input type="tel" name="phone" value={form.phone} onChange={update} placeholder="0901234567" autoComplete="tel" pattern={CONTACT_PHONE_PATTERN} title="Nhập số điện thoại hợp lệ (8–15 chữ số)" required /></label></div>
       <div className="auth-fields-row"><label>Mật khẩu<input type="password" name="password" value={form.password} onChange={update} placeholder="Tối thiểu 8 ký tự" autoComplete="new-password" minLength="8" required /></label><label>Nhập lại mật khẩu<input type="password" name="confirmPassword" value={form.confirmPassword} onChange={update} placeholder="Nhập lại mật khẩu" autoComplete="new-password" minLength="8" required /></label></div>
       <label className="auth-consent"><input type="checkbox" required /> Tôi đồng ý với điều khoản dịch vụ và chính sách bảo mật.</label>
-      {(message || authError) && <p className="auth-feedback" role="status">{message || authError}</p>}
+      {(message || authError) && <p className="auth-feedback" role="status">{message || getAuthErrorMessage(authError)}</p>}
       <button className="home-button auth-submit" type="submit" disabled={submitting}>{submitting ? 'Đang tạo tài khoản…' : 'Tạo tài khoản'} {!submitting && <ArrowRight size={17} />}</button>
     </form><div className="auth-switch">Đã có tài khoản? <Link to="/login">Đăng nhập</Link></div><div className="auth-privacy"><ShieldCheck size={16} /> Thông tin chỉ dùng để hỗ trợ dịch vụ</div></div>
   </div>;

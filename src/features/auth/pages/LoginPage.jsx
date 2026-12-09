@@ -5,6 +5,7 @@ import { useAuth } from '../../../hooks/useAuth';
 import { ROLE_HOME } from '../../../constants/roles';
 import { getRememberPreference } from '../../../services/supabase';
 import { isValidEmail } from '../../../utils/validators';
+import { getAuthErrorMessage } from '../../../utils/authErrors';
 
 function safeReturnPath(from) {
   if (typeof from !== 'string') return '';
@@ -51,7 +52,7 @@ export default function LoginPage() {
       const signedInUser = await login(form.email, form.password, { rememberMe });
       navigate(requestedPath || ROLE_HOME[signedInUser.role] || '/', { replace: true });
     } catch (error) {
-      setMessage(error.message || 'Không thể đăng nhập. Hãy kiểm tra email và mật khẩu.');
+      setMessage(getAuthErrorMessage(error));
     } finally {
       setSubmitting(false);
     }
@@ -75,13 +76,13 @@ export default function LoginPage() {
       setMessage(`Đã gửi liên kết đặt lại mật khẩu tới ${targetEmail}. Vui lòng kiểm tra hộp thư (kể cả thư mục Spam) và làm theo hướng dẫn.`);
     } catch (error) {
       setFeedbackTone('error');
-      setMessage(error.message || 'Không thể gửi email đặt lại mật khẩu. Vui lòng thử lại sau.');
+      setMessage(getAuthErrorMessage(error));
     } finally {
       setSubmitting(false);
     }
   };
 
-  const feedbackText = message || authError;
+  const feedbackText = message || (authError ? getAuthErrorMessage(authError) : '');
   const feedbackClass = feedbackTone === 'success' && message ? 'auth-feedback success' : 'auth-feedback';
 
   return <div className="container auth-page">

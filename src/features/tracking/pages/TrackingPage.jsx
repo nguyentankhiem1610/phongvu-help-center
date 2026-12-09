@@ -25,15 +25,18 @@ export default function TrackingPage() {
     const phoneDigits = searchValue.replace(/\D/g, '');
     const looksLikePhone = /^[+\d\s().-]+$/.test(searchValue);
     const isPhoneLookup = phoneDigits.length >= 8 && looksLikePhone;
+    setBooking(null);
+    setMatchingBookings([]);
+    setSearched(true);
+    setLoading(false);
+    setError('');
+    setMessage('');
     if (!searchValue) { setError('Nhập mã lịch hẹn hoặc số điện thoại để tra cứu.'); return; }
     if (looksLikePhone && phoneDigits.length < 8) { setError('Số điện thoại cần có ít nhất 8 chữ số.'); return; }
     if (!user) { setError('Đăng nhập để tra cứu lịch hẹn thuộc tài khoản của bạn.'); setSearched(true); return; }
     setLoading(true);
     setError('');
     setMessage('');
-    setBooking(null);
-    setMatchingBookings([]);
-    setSearched(true);
     try {
       if (isPhoneLookup) {
         const results = await bookingService.getBookingsByPhone(phoneDigits);

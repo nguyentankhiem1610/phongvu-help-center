@@ -217,6 +217,7 @@ Mở **SQL Editor** trong Supabase Dashboard, chạy các file SQL **theo đúng
 | 9 | `supabase/09_catalog_image_storage.sql` | Bucket ảnh laptop hiển thị trên trang chủ |
 | 10 | `supabase/10_booking_phone_lookup.sql` | RPC tra cứu lịch hẹn bằng số điện thoại |
 | 11 | `supabase/11_booking_future_schedule.sql` | Trigger chặn khách đặt lịch ở thời điểm quá khứ |
+| 12 | `supabase/12_quote_validation_and_messages.sql` | Kiểm tra báo giá, lấy giá linh kiện từ danh mục và định dạng thông báo |
 
 ### Tạo Admin đầu tiên
 
@@ -263,17 +264,17 @@ Nếu đã chạy `06_seed_customers.sql`, hệ thống có các tài khoản sa
 | `npm run build` | Build production vào thư mục `dist/` |
 | `npm run preview` | Preview bản build production |
 | `npm run lint` | Kiểm tra code với Oxlint |
-| `npm test` | Chạy unit tests |
+| `npm test` | Chạy 22 unit tests và kiểm tra hợp đồng |
 
 ---
 
 ## Khắc phục lỗi thường gặp
 
-### ❌ "Forbidden use of secret API key in browser"
+### ❌ Supabase API key không dùng được trong trình duyệt
 
-**Nguyên nhân:** Đang dùng `sb_secret_...` trong `.env.local`. Key này chỉ dành cho backend.
+**Nguyên nhân:** Đang dùng sai loại Supabase key trong `.env.local`. Khóa `sb_secret_...` chỉ dành cho backend.
 
-**Cách sửa:** Thay bằng `sb_publishable_...`:
+**Cách sửa:** Dùng khóa publishable `sb_publishable_...`:
 ```env
 VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your_key_here
 ```

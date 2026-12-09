@@ -17,6 +17,7 @@ Mở **SQL Editor** trong Supabase Dashboard, copy nội dung từng file và ch
 | 9 | `09_catalog_image_storage.sql` | Bucket lưu ảnh laptop hiển thị trên trang chủ | Sau bước 2; chạy một lần trên dự án hiện có |
 | 10 | `10_booking_phone_lookup.sql` | RPC tra cứu lịch hẹn theo số điện thoại có kiểm tra quyền | Sau bước 2; chạy một lần trên dự án hiện có |
 | 11 | `11_booking_future_schedule.sql` | Trigger chặn khách đặt lịch ở thời điểm quá khứ | Sau bước 2; chạy một lần trên dự án hiện có |
+| 12 | `12_quote_validation_and_messages.sql` | Kiểm tra hạng mục báo giá, tra giá linh kiện từ danh mục và định dạng thông báo tiền | Sau bước 8; chạy một lần trên dự án hiện có |
 
 ## Hướng dẫn chi tiết
 
@@ -56,6 +57,9 @@ Chạy `10_booking_phone_lookup.sql`. Trang **Tra cứu tiến độ** nhận m�
 
 ### Bước 11: Chặn tạo lịch hẹn ở thời điểm quá khứ
 Chạy `11_booking_future_schedule.sql`. Tạo trigger `BEFORE INSERT` trên `public.bookings` để từ chối yêu cầu đặt lịch mới từ khách hàng có `scheduled_at <= now()`, bảo đảm thống nhất giữa giao diện và máy chủ mà không ảnh hưởng dữ liệu mẫu lịch sử hay thao tác cập nhật trạng thái đơn cũ.
+
+### Bước 12: Kiểm tra báo giá và định dạng thông báo
+Chạy `12_quote_validation_and_messages.sql` sau bước 8. RPC từ chối tên hạng mục trống, số lượng không hợp lệ và đơn giá âm. Với dòng báo giá có `component_id` hợp lệ, máy chủ lấy đơn giá hiện tại từ `public.components`; dòng nhập thủ công không gắn linh kiện vẫn dùng đơn giá được gửi lên. Thông báo timeline hiển thị tổng tiền theo định dạng Việt Nam, không có phần thập phân. Script chỉ thay RPC lưu báo giá và có thể chạy lại.
 
 ## Lưu ý quan trọng
 
