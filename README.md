@@ -217,6 +217,8 @@ Mở **SQL Editor** trong Supabase Dashboard, chạy các file SQL **theo đúng
 | 9 | `supabase/09_catalog_image_storage.sql` | Bucket ảnh laptop hiển thị trên trang chủ |
 | 10 | `supabase/10_booking_phone_lookup.sql` | RPC tra cứu lịch hẹn bằng số điện thoại |
 | 11 | `supabase/11_booking_future_schedule.sql` | Trigger chặn khách đặt lịch ở thời điểm quá khứ |
+| 12 | `supabase/12_quote_validation_and_messages.sql` | Kiểm tra báo giá & định dạng thông báo VNĐ |
+| 13 | `supabase/13_seed_more_catalog.sql` | Bổ sung dịch vụ sửa chữa & 14 linh kiện/vật tư |
 | 12 | `supabase/12_quote_validation_and_messages.sql` | Kiểm tra báo giá, lấy giá linh kiện từ danh mục và định dạng thông báo |
 
 ### Tạo Admin đầu tiên

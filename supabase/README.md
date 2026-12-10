@@ -18,6 +18,7 @@ Mở **SQL Editor** trong Supabase Dashboard, copy nội dung từng file và ch
 | 10 | `10_booking_phone_lookup.sql` | RPC tra cứu lịch hẹn theo số điện thoại có kiểm tra quyền | Sau bước 2; chạy một lần trên dự án hiện có |
 | 11 | `11_booking_future_schedule.sql` | Trigger chặn khách đặt lịch ở thời điểm quá khứ | Sau bước 2; chạy một lần trên dự án hiện có |
 | 12 | `12_quote_validation_and_messages.sql` | Kiểm tra hạng mục báo giá, tra giá linh kiện từ danh mục và định dạng thông báo tiền | Sau bước 8; chạy một lần trên dự án hiện có |
+| 13 | `13_seed_more_catalog.sql` | Bổ sung dịch vụ sửa chữa và 14 linh kiện/vật tư vào danh mục | Sau bước 4; chạy một lần trên dự án hiện có |
 
 ## Hướng dẫn chi tiết
 
@@ -60,6 +61,9 @@ Chạy `11_booking_future_schedule.sql`. Tạo trigger `BEFORE INSERT` trên `pu
 
 ### Bước 12: Kiểm tra báo giá và định dạng thông báo
 Chạy `12_quote_validation_and_messages.sql` sau bước 8. RPC từ chối tên hạng mục trống, số lượng không hợp lệ và đơn giá âm. Với dòng báo giá có `component_id` hợp lệ, máy chủ lấy đơn giá hiện tại từ `public.components`; dòng nhập thủ công không gắn linh kiện vẫn dùng đơn giá được gửi lên. Thông báo timeline hiển thị tổng tiền theo định dạng Việt Nam, không có phần thập phân. Script chỉ thay RPC lưu báo giá và có thể chạy lại.
+
+### Bước 13: Bổ sung thêm dịch vụ và linh kiện vào danh mục
+Chạy `13_seed_more_catalog.sql` để thêm 4 dịch vụ sửa chữa (thay pin, màn hình, bàn phím, sửa mainboard) và 14 linh kiện/vật tư thuộc đủ 4 danh mục (`Lưu trữ`, `Bộ nhớ`, `Linh kiện`, `Bảo dưỡng`) kèm đơn giá, tồn kho và bảo hành. Script dùng `ON CONFLICT (code) DO UPDATE` nên an toàn khi chạy lại trên dự án hiện có.
 
 ## Lưu ý quan trọng
 

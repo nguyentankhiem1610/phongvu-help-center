@@ -10,10 +10,14 @@
 -- -------------------------------------------------------------------------
 INSERT INTO public.services (code, name, description, base_price, is_active)
 VALUES
-  ('DEMO-CLEAN',    'Vệ sinh & bảo dưỡng',    'Vệ sinh quạt, khe tản nhiệt và kiểm tra hệ thống làm mát.',  250000, true),
-  ('DEMO-DIAG',     'Kiểm tra & sửa chữa',    'Kiểm tra lỗi phần cứng và tư vấn phương án sửa chữa.',       150000, true),
-  ('DEMO-UPGRADE',  'Nâng cấp RAM & SSD',      'Tư vấn và lắp đặt RAM, SSD tương thích với thiết bị.',       200000, true),
-  ('DEMO-SOFTWARE', 'Cài đặt phần mềm',        'Cài đặt hệ điều hành, trình điều khiển và phần mềm cơ bản.', 180000, true)
+  ('DEMO-CLEAN',    'Vệ sinh & bảo dưỡng',             'Vệ sinh quạt, khe tản nhiệt và kiểm tra hệ thống làm mát.',                 250000, true),
+  ('DEMO-DIAG',     'Kiểm tra & sửa chữa',             'Kiểm tra lỗi phần cứng và tư vấn phương án sửa chữa.',                      150000, true),
+  ('DEMO-UPGRADE',  'Nâng cấp RAM & SSD',              'Tư vấn và lắp đặt RAM, SSD tương thích với thiết bị.',                      200000, true),
+  ('DEMO-SOFTWARE', 'Cài đặt phần mềm',                'Cài đặt hệ điều hành, trình điều khiển và phần mềm cơ bản.',                180000, true),
+  ('SRV-BATTERY',   'Thay pin laptop',                 'Kiểm tra độ chai pin, thay pin mới an toàn và cân chỉnh nguồn sạc.',        350000, true),
+  ('SRV-SCREEN',    'Thay màn hình & cáp hiển thị',    'Xử lý sọc màn hình, điểm chết, thay tấm nền Full HD/IPS tương thích.',       400000, true),
+  ('SRV-KEYBOARD',  'Thay bàn phím & touchpad',        'Khắc phục liệt phím, kẹt phím hoặc loạn chuột cảm ứng theo đúng dòng máy.',  280000, true),
+  ('SRV-MAINBOARD', 'Sửa chữa mainboard & mạch nguồn', 'Đo đạc nguồn, xử lý lỗi không lên nguồn, chập IC hoặc thay cổng sạc.',       500000, true)
 ON CONFLICT (code) DO UPDATE SET
   name = EXCLUDED.name,
   description = EXCLUDED.description,
@@ -54,11 +58,25 @@ ON CONFLICT (title) DO UPDATE SET
 -- -------------------------------------------------------------------------
 INSERT INTO public.components (code, name, category, unit_price, stock_quantity, warranty_months, description, is_active)
 VALUES
-  ('DEMO-SSD-500', 'SSD NVMe 500GB',         'Lưu trữ',    990000,  8, 36, 'Linh kiện mẫu; cần xác nhận tương thích trước khi lắp.', true),
-  ('DEMO-SSD-1TB', 'SSD NVMe 1TB',           'Lưu trữ',   1590000,  5, 36, 'Linh kiện mẫu; cần xác nhận tương thích trước khi lắp.', true),
-  ('DEMO-RAM-8',   'RAM DDR4 8GB 3200MHz',   'Bộ nhớ',      490000,  3, 12, 'Linh kiện mẫu; cần xác nhận tương thích trước khi lắp.', true),
-  ('DEMO-RAM-16',  'RAM DDR4 16GB 3200MHz',  'Bộ nhớ',      890000,  0, 12, 'Linh kiện mẫu; mẫu hết hàng để demo trạng thái kho.',   true),
-  ('DEMO-PASTE',   'Keo tản nhiệt',          'Bảo dưỡng',   120000, 14,  0, 'Vật tư bảo dưỡng mẫu.',                                 true)
+  ('DEMO-SSD-500',    'SSD NVMe 500GB',                         'Lưu trữ',   990000,  8, 36, 'Linh kiện mẫu; cần xác nhận tương thích trước khi lắp.', true),
+  ('DEMO-SSD-1TB',    'SSD NVMe 1TB',                           'Lưu trữ',  1590000,  5, 36, 'Linh kiện mẫu; cần xác nhận tương thích trước khi lắp.', true),
+  ('PV-SSD-256',      'SSD NVMe PCIe Gen3 256GB',               'Lưu trữ',   690000, 12, 36, 'Ổ cứng SSD M.2 NVMe phù hợp nâng cấp máy văn phòng.', true),
+  ('PV-SSD-GEN4-1TB', 'SSD NVMe PCIe Gen4 1TB',                 'Lưu trữ',  2190000,  4, 36, 'Ổ cứng tốc độ cao cho laptop đồ họa và gaming.', true),
+  ('DEMO-RAM-8',      'RAM DDR4 8GB 3200MHz',                   'Bộ nhớ',    490000,  3, 12, 'Linh kiện mẫu; cần xác nhận tương thích trước khi lắp.', true),
+  ('DEMO-RAM-16',     'RAM DDR4 16GB 3200MHz',                  'Bộ nhớ',    890000,  0, 12, 'Linh kiện mẫu; mẫu hết hàng để demo trạng thái kho.', true),
+  ('PV-RAM-DDR5-8',   'RAM DDR5 8GB 4800MHz Laptop',            'Bộ nhớ',    750000,  5, 36, 'Thanh RAM DDR5 nâng cấp cho các dòng laptop đời mới.', true),
+  ('PV-RAM-DDR5-16',  'RAM DDR5 16GB 5600MHz Laptop',           'Bộ nhớ',   1390000,  6, 36, 'Thanh RAM DDR5 dung lượng lớn cho đa nhiệm nặng.', true),
+  ('PV-BAT-3CELL',    'Pin Laptop 3-Cell Li-ion (42Wh)',        'Linh kiện', 890000,  6, 12, 'Pin thay thế tương thích nhiều dòng ASUS, Dell, HP, Lenovo.', true),
+  ('PV-BAT-MAC',      'Pin MacBook Air / Pro (OEM)',            'Linh kiện',1650000,  3, 12, 'Pin thay thế cho MacBook; cần đối chiếu đúng mã máy.', true),
+  ('PV-KB-STD',       'Bàn phím laptop tiêu chuẩn (LED)',       'Linh kiện', 650000,  7, 12, 'Cụm bàn phím thay thế có đèn nền, bảo hành 12 tháng.', true),
+  ('PV-LCD-156-FHD',  'Màn hình 15.6" FHD IPS 144Hz',           'Linh kiện',1950000,  4, 12, 'Tấm nền Full HD IPS chống chói, tần số quét cao.', true),
+  ('PV-ADAPTER-65W',  'Sạc Adapter Laptop 65W USB Type-C',      'Linh kiện', 550000, 10, 12, 'Bộ sạc chuẩn Power Delivery 65W an toàn ổn định.', true),
+  ('PV-FAN-COOL',     'Quạt tản nhiệt laptop (OEM)',            'Linh kiện', 380000,  9,  6, 'Quạt làm mát CPU/GPU thay thế khi quạt kêu to hoặc kẹt trục.', true),
+  ('PV-WIFI-AX',      'Card Wi-Fi 6 AX201 / AX210 M.2',         'Linh kiện', 420000,  5, 12, 'Module mạng không dây Wi-Fi 6 + Bluetooth 5.2.', true),
+  ('DEMO-PASTE',      'Keo tản nhiệt',                          'Bảo dưỡng', 120000, 14,  0, 'Vật tư bảo dưỡng mẫu.', true),
+  ('PV-PAD-THERMAL',  'Miếng dán tản nhiệt Thermal Pad 1.5mm',  'Bảo dưỡng',  95000, 18,  0, 'Vật tư truyền nhiệt cho VRM, SSD NVMe và chip nhớ.', true),
+  ('PV-PASTE-PTM',    'Miếng dẫn nhiệt Phase Change PTM7950',   'Bảo dưỡng', 220000, 10,  0, 'Vật liệu tản nhiệt hiệu suất cao cho laptop gaming/đồ họa.', true),
+  ('PV-CLEAN-KIT',    'Bộ vật tư vệ sinh & dung dịch làm sạch', 'Bảo dưỡng',  80000, 20,  0, 'Cồn kỹ thuật, chổi chống tĩnh điện và khăn microfiber.', true)
 ON CONFLICT (code) DO UPDATE SET
   name = EXCLUDED.name,
   category = EXCLUDED.category,

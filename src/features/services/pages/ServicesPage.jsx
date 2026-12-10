@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Check, Cpu, Fan, ShieldCheck, Wrench } from 'lucide-react';
+import { ArrowRight, BatteryCharging, Check, Cpu, Fan, Keyboard, Monitor, ShieldCheck, Wrench } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { requireSupabase } from '../../../services/supabase';
 
@@ -7,6 +7,9 @@ function serviceIcon(name) {
   if (/vệ sinh|bảo dưỡng/i.test(name)) return Fan;
   if (/nâng cấp|ram|ssd/i.test(name)) return Cpu;
   if (/phần mềm|cài đặt/i.test(name)) return ShieldCheck;
+  if (/pin/i.test(name)) return BatteryCharging;
+  if (/màn hình/i.test(name)) return Monitor;
+  if (/bàn phím|touchpad/i.test(name)) return Keyboard;
   return Wrench;
 }
 
