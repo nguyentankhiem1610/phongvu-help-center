@@ -19,6 +19,7 @@ Mở **SQL Editor** trong Supabase Dashboard, copy nội dung từng file và ch
 | 11 | `11_booking_future_schedule.sql` | Trigger chặn khách đặt lịch ở thời điểm quá khứ | Sau bước 2; chạy một lần trên dự án hiện có |
 | 12 | `12_quote_validation_and_messages.sql` | Kiểm tra hạng mục báo giá, tra giá linh kiện từ danh mục và định dạng thông báo tiền | Sau bước 8; chạy một lần trên dự án hiện có |
 | 13 | `13_seed_more_catalog.sql` | Bổ sung dịch vụ sửa chữa và 14 linh kiện/vật tư vào danh mục | Sau bước 4; chạy một lần trên dự án hiện có |
+| 14 | `14_customer_reject_quote_and_pickup.sql` | Cho phép khách từ chối báo giá kèm lịch hẹn lấy máy và KTV xác nhận trả máy | Sau bước 8 & 12; chạy một lần trên dự án hiện có |
 
 ## Hướng dẫn chi tiết
 
@@ -64,6 +65,9 @@ Chạy `12_quote_validation_and_messages.sql` sau bước 8. RPC từ chối tê
 
 ### Bước 13: Bổ sung thêm dịch vụ và linh kiện vào danh mục
 Chạy `13_seed_more_catalog.sql` để thêm 4 dịch vụ sửa chữa (thay pin, màn hình, bàn phím, sửa mainboard) và 14 linh kiện/vật tư thuộc đủ 4 danh mục (`Lưu trữ`, `Bộ nhớ`, `Linh kiện`, `Bảo dưỡng`) kèm đơn giá, tồn kho và bảo hành. Script dùng `ON CONFLICT (code) DO UPDATE` nên an toàn khi chạy lại trên dự án hiện có.
+
+### Bước 14: Khách từ chối sửa chữa và hẹn lịch lấy lại máy
+Chạy `14_customer_reject_quote_and_pickup.sql`. Bổ sung cột `pickup_scheduled_at`, trạng thái `rejected` cho `repair_orders`, hàm RPC `customer_reject_repair_quote` và cập nhật `technician_update_repair_status` để KTV có thể bấm xác nhận trả máy (`rejected` → `delivered`).
 
 ## Lưu ý quan trọng
 

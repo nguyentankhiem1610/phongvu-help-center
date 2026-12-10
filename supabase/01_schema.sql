@@ -125,11 +125,12 @@ CREATE TABLE IF NOT EXISTS public.repair_orders (
   initial_condition   text        CHECK (length(initial_condition) <= 3000),
   device_images       text[]      NOT NULL DEFAULT '{}',
   status              text        NOT NULL DEFAULT 'received'
-                      CHECK (status IN ('received', 'diagnosing', 'pending_approval', 'repairing', 'completed', 'delivered')),
+                      CHECK (status IN ('received', 'diagnosing', 'pending_approval', 'repairing', 'completed', 'delivered', 'rejected')),
   total_amount        numeric(18,2) NOT NULL DEFAULT 0 CHECK (total_amount >= 0),
   quote_approved_by   uuid        REFERENCES public.users(id) ON DELETE SET NULL,
   quote_approved_at   timestamptz,
   quote_approval_note text,
+  pickup_scheduled_at timestamptz,
   received_at         timestamptz NOT NULL DEFAULT now(),
   completed_at        timestamptz,
   delivered_at        timestamptz,

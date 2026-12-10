@@ -24,7 +24,7 @@ export default function TechnicianJobsPage() {
 
   const loadJobs = useCallback(async () => {
     const { data, error: queryError } = await requireSupabase().from('repair_orders')
-      .select('id, code, device_info, status, total_amount, received_at, booking:bookings(code, customer_name, scheduled_at, service:services(name)), details:repair_order_details(id, component_id, item_name, quantity, unit_price, line_total, warranty_months, note)')
+      .select('id, code, device_info, status, total_amount, pickup_scheduled_at, quote_approval_note, received_at, booking:bookings(code, customer_name, scheduled_at, service:services(name)), details:repair_order_details(id, component_id, item_name, quantity, unit_price, line_total, warranty_months, note)')
       .eq('technician_id', user.id)
       .order('received_at', { ascending: false });
     if (queryError) throw queryError;
@@ -140,6 +140,7 @@ export default function TechnicianJobsPage() {
         {REPAIR_PROGRESS_ACTIONS[selectedJob.status] && <button className="home-button technician-progress-button" onClick={() => void updateProgress(selectedJob, REPAIR_PROGRESS_ACTIONS[selectedJob.status].nextStatus)} disabled={pending}><Wrench size={16} />{pending ? 'Đang lưu…' : REPAIR_PROGRESS_ACTIONS[selectedJob.status].label}</button>}
         {canSaveRepairQuote(selectedJob.status) && <>{quoteCatalogError && <p className="quote-status-note">{quoteCatalogError}</p>}<QuoteEditor key={selectedJob.id} initialItems={selectedJob.details?.map((item) => ({ id: item.id, component_id: item.component_id, name: item.item_name, quantity: item.quantity, price: item.unit_price, warranty_months: item.warranty_months })) || []} catalogItems={quoteCatalog} onSave={saveQuote} saving={pending} /></>}
         {selectedJob.status === 'pending_approval' && <><p className="quote-status-note">Đang chờ khách hàng duyệt báo giá. Khi được duyệt, trạng thái sẽ chuyển sang đang sửa chữa.</p>{selectedJob.details?.length > 0 && <QuoteTable quotes={selectedJob.details} />}</>}
+        {selectedJob.status === 'rejected' && <p className="quote-status-note rejected">Khách hàng đã từ chối sửa chữa{selectedJob.pickup_scheduled_at ? ` và hẹn lấy lại máy lúc ${formatDateTime(selectedJob.pickup_scheduled_at)}` : ''}.{selectedJob.quote_approval_note ? ` Lý do: ${selectedJob.quote_approval_note}` : ''}</p>}
         {!['diagnosing', 'pending_approval'].includes(selectedJob.status) && selectedJob.details?.length > 0 && <QuoteTable quotes={selectedJob.details} />}
         {selectedJob.status === 'delivered' && <p className="quote-status-note">Thiết bị đã được bàn giao và công việc đã hoàn tất.</p>}
       </section>}

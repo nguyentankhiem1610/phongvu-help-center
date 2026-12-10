@@ -27,6 +27,7 @@ export const REPAIR_STATUS_LABELS = {
   repairing: 'Đang sửa chữa',
   completed: 'Hoàn tất',
   delivered: 'Đã bàn giao',
+  rejected: 'Từ chối sửa · Chờ lấy máy',
 };
 
 export const REPAIR_STATUS_TONES = {
@@ -36,4 +37,5 @@ export const REPAIR_STATUS_TONES = {
   repairing: 'amber',
   completed: 'green',
   delivered: 'green',
+  rejected: 'red',
 };

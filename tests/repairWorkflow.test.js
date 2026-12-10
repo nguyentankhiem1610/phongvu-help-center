@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   canApproveRepairQuote,
+  canRejectRepairQuote,
   canSaveRepairQuote,
   REPAIR_PROGRESS_ACTIONS,
 } from '../src/utils/repairWorkflow.js';
@@ -57,4 +58,15 @@ test('core lifecycle runs intake, diagnosis, quote approval, repair, completion,
   observed.push(status);
 
   assert.deepEqual(observed, ['received', 'diagnosing', 'pending_approval', 'repairing', 'completed', 'delivered']);
+});
+
+test('customer can reject a submitted quote and technician can confirm device return', () => {
+  assert.equal(canRejectRepairQuote('pending_approval'), true);
+  for (const status of ['received', 'diagnosing', 'repairing', 'completed', 'delivered', 'rejected']) {
+    assert.equal(canRejectRepairQuote(status), false, `${status} must not allow quote rejection`);
+  }
+  assert.deepEqual(REPAIR_PROGRESS_ACTIONS.rejected, {
+    nextStatus: 'delivered',
+    label: 'Xác nhận đã trả máy',
+  });
 });

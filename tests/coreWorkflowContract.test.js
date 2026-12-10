@@ -59,3 +59,19 @@ test('clients cannot bypass RPCs by directly editing quote rows or repair status
   assert.match(sql, /REVOKE UPDATE \(status, total_amount,[^\n]+\)\s+ON TABLE public\.repair_orders FROM authenticated/);
   assert.match(sql, /REVOKE INSERT, UPDATE, DELETE ON TABLE public\.repair_order_details FROM authenticated/);
 });
+
+test('reject quote RPC validates customer ownership, future pickup schedule, and return delivery', async () => {
+  const [rejectSql, bookingService, trackingPage] = await Promise.all([
+    read('../supabase/14_customer_reject_quote_and_pickup.sql'),
+    read('../src/features/booking/services/bookingService.js'),
+    read('../src/features/tracking/pages/TrackingPage.jsx'),
+  ]);
+
+  assert.match(rejectSql, /CREATE OR REPLACE FUNCTION public\.customer_reject_repair_quote/);
+  assert.match(rejectSql, /private\.current_role\(\) IS DISTINCT FROM 'customer'/);
+  assert.match(rejectSql, /p_pickup_scheduled_at IS NULL OR p_pickup_scheduled_at <= now\(\)/);
+  assert.match(rejectSql, /v_order\.status IN \('completed', 'rejected'\) AND p_new_status = 'delivered'/);
+  assert.match(bookingService, /rpc\('customer_reject_repair_quote'/);
+  assert.match(trackingPage, /rejectRepairQuote/);
+  assert.match(trackingPage, /Từ chối sửa chữa & hẹn lấy lại máy/);
+});

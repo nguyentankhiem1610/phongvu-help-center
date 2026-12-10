@@ -219,6 +219,7 @@ Mở **SQL Editor** trong Supabase Dashboard, chạy các file SQL **theo đúng
 | 11 | `supabase/11_booking_future_schedule.sql` | Trigger chặn khách đặt lịch ở thời điểm quá khứ |
 | 12 | `supabase/12_quote_validation_and_messages.sql` | Kiểm tra báo giá & định dạng thông báo VNĐ |
 | 13 | `supabase/13_seed_more_catalog.sql` | Bổ sung dịch vụ sửa chữa & 14 linh kiện/vật tư |
+| 14 | `supabase/14_customer_reject_quote_and_pickup.sql` | RPC khách từ chối báo giá & hẹn lịch lấy lại máy |
 | 12 | `supabase/12_quote_validation_and_messages.sql` | Kiểm tra báo giá, lấy giá linh kiện từ danh mục và định dạng thông báo |
 
 ### Tạo Admin đầu tiên

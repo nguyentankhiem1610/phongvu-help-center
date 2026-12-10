@@ -1,7 +1,7 @@
 import api from '../../../services/api';
 import { requireSupabase } from '../../../services/supabase';
 
-const bookingLookupSelect = 'id, code, customer_name, device_model, scheduled_at, service_location, status, service:services(name), repair_order:repair_orders(id, code, status, total_amount, details:repair_order_details(id, item_name, quantity, unit_price, line_total, warranty_months)), events:service_events(event_type, old_status, new_status, message, created_at, customer_visible)';
+const bookingLookupSelect = 'id, code, customer_name, device_model, scheduled_at, service_location, status, service:services(name), repair_order:repair_orders(id, code, status, total_amount, pickup_scheduled_at, quote_approval_note, details:repair_order_details(id, item_name, quantity, unit_price, line_total, warranty_months)), events:service_events(event_type, old_status, new_status, message, created_at, customer_visible)';
 
 export const bookingService = {
   async createBooking(bookingData) {
@@ -56,6 +56,15 @@ export const bookingService = {
   async approveRepairQuote(repairOrderId) {
     const { error } = await requireSupabase().rpc('customer_approve_repair_quote', {
       p_repair_order_id: repairOrderId,
+    });
+    return { error };
+  },
+
+  async rejectRepairQuote(repairOrderId, pickupScheduledAt, reason = '') {
+    const { error } = await requireSupabase().rpc('customer_reject_repair_quote', {
+      p_repair_order_id: repairOrderId,
+      p_pickup_scheduled_at: pickupScheduledAt,
+      p_reason: reason?.trim() || null,
     });
     return { error };
   },
